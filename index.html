@@ -627,7 +627,7 @@ input#cfgemail{flex:1 1 200px;width:auto;min-height:44px}
 }
 
 /* tablet in orizzontale: barra laterale e due colonne */
-@media (min-width:900px) and (min-aspect-ratio:1/1){
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (pointer:fine){
  body{font-size:17px}
  .wrap{max-width:1280px;padding:calc(env(safe-area-inset-top,0px) + var(--pt)) 36px 40px 140px}
  body.insession .wrap{padding:calc(env(safe-area-inset-top,0px) + var(--pt)) 40px calc(116px + var(--safe-b)) 40px}
@@ -705,7 +705,7 @@ body.exs-open{overflow:hidden}
 .wrap{padding-bottom:calc(104px + var(--safe-b))}
 @media (max-width:370px){.tab .ic,[data-theme=dark] .tab .ic{height:44px;min-width:44px;padding-right:calc(var(--e,0)*14px)}.tab .pl{width:calc(44px - var(--e,0)*4px);height:44px}.tab .ic span{font-size:12.5px}}
 /* tablet orizzontale: pillola verticale a sinistra */
-@media (min-width:900px) and (min-aspect-ratio:1/1){
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (pointer:fine){
  .tabbar{right:auto;top:0;bottom:0;padding:0 0 0 18px;display:flex;align-items:center}
  .tabbar.hide{transform:translateX(-140%)}
  .tb-in{flex-direction:column;gap:8px;padding:10px;border-radius:44px;width:auto;justify-content:center}
@@ -717,16 +717,19 @@ body.exs-open{overflow:hidden}
  body.insession .wrap{padding-bottom:calc(116px + var(--safe-b))}
 }
 
+/* tablet: barra in basso al centro come su telefono, contenuto più largo */
+@media (min-width:700px) and (pointer:coarse){.wrap{max-width:880px}.tb-in{max-width:560px}}
+@media (min-width:1000px) and (pointer:coarse){.wrap{max-width:1040px}}
 /* intestazioni senza scritta rosa e senza data */
 .top{align-items:center;margin:12px 2px 24px;min-height:44px}
 @media (max-width:430px){.top{margin:10px 2px 22px}}
-@media (min-width:900px) and (min-aspect-ratio:1/1){.top{margin:14px 2px 30px;min-height:56px}}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (pointer:fine){.top{margin:14px 2px 30px;min-height:56px}}
 
 /* ===== compattazione ===== */
 .top{margin:6px 2px 16px;min-height:40px}
 .top h1{font-size:34px}
 @media (max-width:430px){.top{margin:4px 2px 14px;min-height:38px}.top h1{font-size:32px}.stack{gap:12px}.hero{padding:16px 14px 14px}.count .big{font-size:84px}}
-@media (min-width:900px) and (min-aspect-ratio:1/1){
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (pointer:fine){
  .wrap{padding-top:calc(env(safe-area-inset-top,0px) + var(--pt))}
  .top{margin:0 2px 16px;min-height:48px}
  .top h1{font-size:42px}
@@ -784,7 +787,7 @@ body.exs-open{overflow:hidden}
 /* meno spazio sopra i titoli */
 .top{margin-top:0;min-height:36px}
 @media (max-width:430px){.top{margin-top:0;min-height:36px}}
-@media (min-width:900px) and (min-aspect-ratio:1/1){.top{margin-top:0;min-height:48px}}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (pointer:fine){.top{margin-top:0;min-height:48px}}
 </style>
 </head>
 <body>
