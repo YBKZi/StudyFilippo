@@ -1519,7 +1519,8 @@ function render(){
   renderTabs();
   if(!VIEWS.includes(view))view="piano";
   const fn=VFN()[view];
-  const el=$("#view");el.innerHTML=fn();
+  const el=$("#view"),fc0=el.querySelector(".fchips"),fsl=fc0?fc0.scrollLeft:0;el.innerHTML=fn();
+  {const nc=el.querySelector(".fchips");if(nc){nc.scrollLeft=fsl;const ac=nc.querySelector("[aria-pressed=true]");if(ac){const r=ac.getBoundingClientRect(),c=nc.getBoundingClientRect();if(r.left<c.left+8||r.right>c.right-8)nc.scrollLeft+=(r.left+r.width/2)-(c.left+c.width/2)}}}
   if(NOIN){try{void el.offsetWidth;el.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}}
   const vk=view+(SES?(SES.done?"r":"s"+SES.i):"");if(el.dataset.vk!==vk){el.dataset.vk=vk;el.classList.remove("in","sl-r","sl-l");if(SLIDE&&!NOIN)el.classList.add(SLIDE>0?"sl-r":"sl-l");void el.offsetWidth;if(!NOIN)el.classList.add("in");document.body.classList.add("vchg");clearTimeout(window._vt);window._vt=setTimeout(()=>{el.classList.remove("in");document.body.classList.remove("vchg")},720)}
   if(GH||(HI&&HI.swipe)){swReset()}
