@@ -227,7 +227,9 @@ body.swiping #view,body.swiping .swghost{will-change:transform}body.swiping #vie
 .seg button[aria-pressed=true]{background:#fff;color:var(--acc2);box-shadow:0 4px 14px -4px rgba(184,23,79,.25)}
 
 /* schede */
-.sheetb{display:flex;align-items:center;gap:6px;width:100%;padding:18px;min-height:68px;border-radius:24px;text-align:left;font:inherit;color:inherit;transition:transform .12s}.sheetb:active{transform:scale(.99)}.sheetb.ok{background:var(--okbg);border-color:rgba(15,138,96,.35)}.sheetb.ok .nm,.sheetb.ok .nm small{color:var(--ok)}.sheetb.ok .chev{stroke:var(--ok)}
+.sheetb{display:flex;align-items:center;gap:6px;width:100%;padding:18px;min-height:68px;border-radius:24px;text-align:left;font:inherit;color:inherit;transition:transform .12s}.sheetb:active{transform:scale(.99)}.sheets{display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}.sheets .sheetb{min-height:52px;padding-top:6px;padding-bottom:6px}body.fitv #view,body.fitv .wrap{padding-bottom:0}
+.studio>.sheets{grid-column:1/-1}
+.sheetb.ok{background:var(--okbg);border-color:rgba(15,138,96,.35)}.sheetb.ok .nm,.sheetb.ok .nm small{color:var(--ok)}.sheetb.ok .chev{stroke:var(--ok)}
 .sheetb .nm{flex:1;font-weight:700;font-size:17.5px;line-height:1.25}.sheetb .nm small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .rdp{display:grid;gap:8px}.rdh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--muted)}.rdh b{color:var(--acc2);font-size:14px}
 .rdt{display:flex;gap:2px;align-items:center}.rdd{flex:1;min-width:0;height:22px;position:relative;background:none;border:0;padding:0}.rdd::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:6px;border-radius:99px;background:rgba(184,23,79,.16);transition:background .25s}.rdd.c::before{background:var(--grad);box-shadow:0 0 0 3px rgba(236,64,122,.2)}.rdd.d::before{background:var(--ok)}.rdd.c.d::before{background:var(--ok);box-shadow:0 0 0 3px rgba(47,158,104,.22)}
@@ -1346,6 +1348,15 @@ function renderTabs(){
 }
 window.addEventListener("resize",()=>{if(TABB)tabsMeasure()});
 const VFN=()=>({materia:vMateria,esami:vEsami,piano:vPiano,studio:vStudio,quiz:vQuiz,flash:vFlash});
+function fitSheets(){
+  const box=document.querySelector(".sheets"),tb=document.querySelector(".tb-in");let ok=false;
+  if(box){box.style.height="";document.body.classList.remove("fitv");
+    let y=0,e=box;while(e){y+=e.offsetTop||0;e=e.offsetParent}
+    const tr=tb&&tb.getBoundingClientRect(),bot=tr&&tr.width>tr.height?tr.top-12:innerHeight-16,n=box.children.length,min=n*52+(n-1)*8,max=n*84+(n-1)*8,h=bot-y;
+    if(h>=min&&!window.scrollY){box.style.height=Math.min(h,max)+"px";document.body.classList.add("fitv");ok=true}}
+  if(!ok)document.body.classList.remove("fitv");
+}
+addEventListener("resize",()=>{try{fitSheets()}catch(_){}});
 function render(){
   if(DEAD)return;
   renderTabs();
@@ -1360,6 +1371,7 @@ function render(){
   if(EXS)exsPaint();
   document.body.classList.toggle("insession",!!(view==="quiz"&&SES&&!SES.done));
   el.querySelectorAll(".cu").forEach(countUp);
+  try{fitSheets()}catch(_){}
 }
 
 /* ---------- guida, serie, livelli, premi ---------- */
@@ -1550,7 +1562,7 @@ function vStudio(){
   const seg=`<div class="seg" role="tablist"><button data-studio="schede" aria-pressed="${studioTab==="schede"}">Schede</button><button data-studio="quiz" aria-pressed="${studioTab==="quiz"}">Domande</button></div>`;
   let body;
   if(studioTab==="schede"){
-    body=TOPICS.map(t=>`<button class="sheetb glass ${rdOpen(t.id)<0?"ok":""}" data-sheet="${t.id}">${dot(t.id)}<span class="nm">${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${SHEETS[t.id].length} paragrafi · ${topQs(t.id).length} domande · ${sheetMin(t.id)+Math.round(topQs(t.id).length*.4)} min</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join("");
+    body=`<div class="sheets">${TOPICS.map(t=>`<button class="sheetb glass ${rdOpen(t.id)<0?"ok":""}" data-sheet="${t.id}">${dot(t.id)}<span class="nm">${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${SHEETS[t.id].length} paragrafi · ${topQs(t.id).length} domande · ${sheetMin(t.id)+Math.round(topQs(t.id).length*.4)} min</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join("")}</div>`;
   }else if(studioTab==="quiz"){
     return `<header class="top"><div><h1>Studio</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${seg}${quizInner()}</div>`;
   }
