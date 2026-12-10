@@ -1132,6 +1132,7 @@ function seeded(a,seed){let x=seed||1;const r=()=>{x=(Math.imul(x,1664525)+10139
 /* ---------- chiave e import dal link (si tolgono subito dall'indirizzo) ---------- */
 const KEYN="cmp.k",IMPN="cmp.imp";
 let HKEY=null,HIMP=null,DEAD=false;
+try{if(/[#&]owner(=|&|$)/.test(location.hash))localStorage.setItem("sf.owner","1")}catch(e){}
 try{const m=/[#&]k=([^&]+)/.exec(location.hash),n=/[#&]imp=([^&]+)/.exec(location.hash);
   if(m)HKEY=decodeURIComponent(m[1]);if(n)HIMP=n[1];
   if(m||n)history.replaceState(null,"",location.pathname+location.search)}catch(e){}
@@ -2289,6 +2290,14 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view){view=v;render()}});
 initSync();
 try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!(SES&&!SES.done)&&!window.__swr){window.__swr=1;saveNav();location.reload()}});navigator.serviceWorker.register("sw.js").catch(()=>{})})}catch(e){}
+/* avviso di apertura: una notifica ntfy a chi segue il canale, al massimo ogni 20 minuti, mai dal dispositivo del proprietario */
+function sfPing(){try{
+  if(location.hostname!=="ybkzi.github.io"||localStorage.getItem("sf.owner"))return;
+  const n=Date.now();if(n-(+localStorage.getItem("sf.ping")||0)<1200000)return;
+  localStorage.setItem("sf.ping",String(n));
+  fetch("https://ntfy.sh/sf-d383691411a040c33df9/publish?title="+encodeURIComponent("Filippo")+"&message="+encodeURIComponent("Ha aperto l'app")+"&tags=books",{mode:"no-cors",keepalive:true}).catch(()=>{});
+}catch(_){}}
+sfPing();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sfPing()});
 })();
 
 </script>
