@@ -910,7 +910,7 @@ body.exs-open{overflow:hidden}
 .mq .opt .lt{width:24px;height:24px;border-radius:8px;font-size:12px}
 .mq .opt.ok{background:var(--okbg)}.mq .opt.ko{background:var(--kobg)}
 .mq .why{padding:9px 12px;font-size:14px;line-height:1.5;border-left-width:3px;box-shadow:none}
-.blk>.mq{margin-top:12px}
+.mqs{display:grid;gap:8px}.blk>.mqs{margin-top:12px}.mq.rise{animation:rise .34s cubic-bezier(.2,.7,.2,1) both}
 </style>
 </head>
 <body>
@@ -1616,8 +1616,9 @@ function blockQs(t){
   const idf=w=>Math.log(1+bt.length/(df[w]||.5)),qs=topQs(t).filter(q=>!q.tab),cand=[];
   blocks.forEach((_,bi)=>qs.forEach(q=>{const qt=new Set(tk(q.stem+" "+q.opts[q.ans]+" "+(q.note||"")));let sc=0;qt.forEach(w=>{if(bt[bi].has(w))sc+=idf(w)});cand.push([sc/(1+.15*qt.size)*(q.real?1.25:1),bi,q.id])}));
   cand.sort((a,b)=>b[0]-a[0]);
-  const out=blocks.map(()=>null),used=new Set();
-  cand.forEach(c=>{if(c[0]<1.2||out[c[1]]||used.has(c[2]))return;out[c[1]]=c[2];used.add(c[2])});
+  const out=blocks.map(()=>[]),used=new Set();
+  cand.forEach(c=>{if(c[0]<1.2||out[c[1]].length||used.has(c[2]))return;out[c[1]].push(c[2]);used.add(c[2])});
+  cand.forEach(c=>{if(c[0]<1.2||out[c[1]].length>=5||used.has(c[2]))return;out[c[1]].push(c[2]);used.add(c[2])});
   return BQC[key]=out;
 }
 function mqHTML(id){
@@ -1627,8 +1628,14 @@ function mqHTML(id){
   const why=a!==undefined&&a!==q.ans?`<div class="why"><b>Perché</b><span>${md(q.note)}</span></div>`:"";
   return `<div class="mq" id="mq-${id}"><h3 class="stem">${md(q.stem)}</h3><div class="opts">${opts}</div>${why}</div>`;
 }
+function mqsHTML(list){
+  if(!list||!list.length)return"";let h="";
+  for(const id of list){h+=mqHTML(id);if(RDQ.st[id].a===undefined)break}
+  return `<div class="mqs" data-ids="${list.join(",")}">${h}</div>`;
+}
 function startReadRound(t){
-  const asked=Object.keys(RDQ.st).filter(k=>RDQ.st[k].a!==undefined&&BYID[k]&&BYID[k].top===t);
+  let asked=Object.keys(RDQ.st).filter(k=>RDQ.st[k].a!==undefined&&BYID[k]&&BYID[k].top===t);
+  asked=asked.filter(k=>BYID[k].ans!==RDQ.st[k].a).concat(shuffle(asked.filter(k=>BYID[k].ans===RDQ.st[k].a))).slice(0,10);
   if(!asked.length){startTopicRound(t);return}
   const nNew=Math.max(4,Math.min(8,14-asked.length)),fill=roundIds(t,asked.length+nNew,false).filter(id=>!asked.includes(id)).slice(0,nNew);
   startSession(shuffle(asked.concat(fill)),TOPMAP[t].name,{topic:t});
@@ -1688,7 +1695,7 @@ function vPiano(){
 
 /* ---------- STUDIO ---------- */
 function vReader(t){
-  const T=TOPMAP[t],bq=blockQs(t),blocks=SHEETS[t].map((b,bi)=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>${bq[bi]?mqHTML(bq[bi]):""}`).join("");
+  const T=TOPMAP[t],bq=blockQs(t),blocks=SHEETS[t].map((b,bi)=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>${mqsHTML(bq[bi])}`).join("");
   return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio">${blocks}<button class="btn cta" data-done="${t}"><span>Fatto, vai al quiz</span>${ARW}</button></div>`;
 }
 function vStudio(){
@@ -1697,7 +1704,7 @@ function vStudio(){
   let body;
   if(studioTab==="schede"){
     body=TOPICS.map(t=>{
-      const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${bq[bi]?mqHTML(bq[bi]):""}</div>`).join("");
+      const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[bi])}</div>`).join("");
       return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Fatto, vai al quiz</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
   }else if(studioTab==="quiz"){
@@ -2392,7 +2399,7 @@ document.addEventListener("click",e=>{
   if(D.pool){SETT.pool=D.pool;store.set("sett",SETT);const g=t.parentElement;if(g)g.querySelectorAll("[data-pool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pool===D.pool||(D.pool!=="tutte"&&b.dataset.pool==="corso"))));return}
   if(D.topic){SES=null;startTopicRound(D.topic);return}
   if(D.qa){const p=D.qa.split("|"),id=p[0],S=RDQ.st[id];if(!S||S.a!==undefined||!BYID[id])return;
-    const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow();S.a=oi;record(id,oi);const ok=oi===q.ans,el=document.getElementById("mq-"+id);if(el)el.outerHTML=mqHTML(id);
+    const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow();S.a=oi;record(id,oi);const ok=oi===q.ans,el=document.getElementById("mq-"+id),box=el&&el.closest(".mqs");if(box){const n0=box.children.length;box.outerHTML=mqsHTML(box.dataset.ids.split(","));const nb=document.querySelector("#mq-"+id).closest(".mqs");if(nb.children.length>n0)nb.lastElementChild.classList.add("rise")}else if(el)el.outerHTML=mqHTML(id);
     snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);
     if(ok){const o=document.querySelector("#mq-"+id+" .opt.ok");if(o){const r=o.getBoundingClientRect(),dv=votoNow()-vb;if(dv>.04)floatTxt("+"+fv(dv),Math.max(8,r.right-90),r.top+r.height/2-12);burst(r.left+30,r.top+r.height/2,10)}}
     return}
