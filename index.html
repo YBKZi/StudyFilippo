@@ -893,6 +893,7 @@ body.exs-open{overflow:hidden}
 .vp.up{display:inline-block;color:var(--ok);animation:pop .45s cubic-bezier(.3,.8,.3,1)}
 .vn .cdp{margin-left:auto;font-size:13.5px;color:var(--acc2);font-weight:700}
 .vt .vn .dlt{margin-left:0}
+.td .pf{color:var(--acc2);font-weight:800}
 </style>
 </head>
 <body>
@@ -1621,7 +1622,7 @@ function f3Extra(){
     <h3>Calcola il voto</h3>${calcHTML()}</section>`;
 }
 function vPiano(){
-  const T=todayN(),G=dayGoal(),sk=streak(),dl=daysLeft();
+  const nf=QS.filter(q=>q.id in LAST).length,pf=Math.round(nf/Math.max(1,QS.length)*100),dl=daysLeft();
   const cd=dl>1?dl+" giorni":dl===1?"Domani":dl===0?"Oggi":"Conclusa";
   const seq=topicOrder(),done=seq.filter(t=>tState(t).done).length,st=nextStep();
   const segs=seq.map(t=>{const x=tState(t);return `<i class="${x.done?"ok":""} ${(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all?"cur":""}" style="--f:${Math.round(x.m*100)}%"></i>`}).join("");
@@ -1629,7 +1630,7 @@ function vPiano(){
   return `<header class="top"><div><h1>Oggi</h1></div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
   ${goCard()}
-  <section class="glass lvb td"><b class="num">${T}/${G} domande oggi</b><div class="bar"><i style="width:${Math.min(100,Math.round(T/G*100))}%"></i></div><span class="pl2 sk ${sk?"":"off"}">${FLAME}<b class="num">${sk}</b></span></section>
+  <section class="glass lvb td"><b class="num">${nf}/${QS.length} domande</b><div class="bar"><i style="width:${pf}%"></i></div><b class="num pf">${pf}%</b></section>
   <section class="glass card sg"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
   <details class="glass card more"><summary>Strategia d'esame</summary>${C.id==="stat"?statExtra():f3Extra()}</details>
   ${exDelBox((EXMS.find(y=>!y.x&&courseOf(y)===CID)||{}).subj,PMOD&&EXMS.find(y=>y.id===PMOD&&!y.x))}
