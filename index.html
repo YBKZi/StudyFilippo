@@ -894,11 +894,16 @@ body.exs-open{overflow:hidden}
 .vn .cdp{margin-left:auto;font-size:13.5px;color:var(--acc2);font-weight:700}
 .vt .vn .dlt{margin-left:0}
 .td .pf{color:var(--acc2);font-weight:800}
-.mq{display:grid;gap:10px;padding:14px;border-radius:22px;border-left:4px solid var(--acc)}
-.mq .stem{font-size:17px;font-weight:700;line-height:1.4}
-.mq .opts{gap:8px}
-.mq .opt{min-height:50px;padding:10px 12px;font-size:15px;grid-template-columns:30px minmax(0,1fr) 16px;gap:10px;border-radius:16px}
-.mq .opt .lt{width:30px;height:30px;border-radius:10px;font-size:13px}
+.mq{display:grid;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.34);border:1px dashed rgba(184,23,79,.22)}
+[data-theme=dark] .mq{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
+.mq .stem{font-size:14.5px;font-weight:600;line-height:1.4;color:var(--ink2)}
+.mq .opts{gap:6px}
+.mq .opt{min-height:40px;padding:7px 10px;font-size:14px;grid-template-columns:24px minmax(0,1fr) 14px;gap:9px;border-radius:12px;box-shadow:none;background:rgba(255,255,255,.5);border-width:1px}
+[data-theme=dark] .mq .opt{background:rgba(255,255,255,.06)}
+.mq .opt .lt{width:24px;height:24px;border-radius:8px;font-size:12px}
+.mq .opt.ok{background:var(--okbg)}.mq .opt.ko{background:var(--kobg)}
+.mq .why{padding:9px 12px;font-size:14px;line-height:1.5;border-left-width:3px;box-shadow:none}
+.blk>.mq{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1550,7 +1555,7 @@ function roundIds(t,n,all){
 function startTopicRound(t,all,n){startSession(roundIds(t,n||10,all),TOPMAP[t].name,{topic:t})}
 function runStep(s,n){
   SES=null;stopTimer();
-  if(s.k==="sheet"){READER=s.t;RDQ={t:s.t,st:{}};studioTab="schede";go("studio");return}
+  if(s.k==="sheet"){READER=s.t;RDQ.st={};studioTab="schede";go("studio");return}
   if(s.k==="quiz"){startTopicRound(s.t,s.all,n);return}
   if(s.k==="err"){startSession(shuffle(Object.keys(ERR).filter(id=>BYID[id])).slice(0,15),"Ripasso errori");return}
   revFilter="all";startSim();
@@ -1611,10 +1616,10 @@ function mqHTML(id){
   const opts=S.perm.map((oi,d)=>{let cls="opt",mk="";if(a!==undefined){if(oi===q.ans){cls+=" ok";mk="✓"}else if(oi===a){cls+=" ko";mk="✕"}else cls+=" dim"}
     return `<button class="${cls}" data-qa="${id}|${d}" ${a!==undefined?"disabled":""}><span class="lt">${q.vf?q.opts[oi][0]:LET[d]}</span><span class="tx">${md(q.opts[oi])}</span><span class="mk" aria-hidden="true">${mk}</span></button>`}).join("");
   const why=a!==undefined&&a!==q.ans?`<div class="why"><b>Perché</b><span>${md(q.note)}</span></div>`:"";
-  return `<section class="glass mq" id="mq-${id}"><h3 class="stem">${md(q.stem)}</h3><div class="opts">${opts}</div>${why}</section>`;
+  return `<div class="mq" id="mq-${id}"><h3 class="stem">${md(q.stem)}</h3><div class="opts">${opts}</div>${why}</div>`;
 }
 function startReadRound(t){
-  const asked=RDQ.t===t?Object.keys(RDQ.st).filter(k=>RDQ.st[k].a!==undefined&&BYID[k]):[];
+  const asked=Object.keys(RDQ.st).filter(k=>RDQ.st[k].a!==undefined&&BYID[k]&&BYID[k].top===t);
   if(!asked.length){startTopicRound(t);return}
   const nNew=Math.max(4,Math.min(8,14-asked.length)),fill=roundIds(t,asked.length+nNew,false).filter(id=>!asked.includes(id)).slice(0,nNew);
   startSession(shuffle(asked.concat(fill)),TOPMAP[t].name,{topic:t});
@@ -1674,7 +1679,6 @@ function vPiano(){
 
 /* ---------- STUDIO ---------- */
 function vReader(t){
-  if(RDQ.t!==t)RDQ={t,st:{}};
   const T=TOPMAP[t],bq=blockQs(t),blocks=SHEETS[t].map((b,bi)=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>${bq[bi]?mqHTML(bq[bi]):""}`).join("");
   return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio">${blocks}<button class="btn cta" data-done="${t}"><span>Fatto, vai al quiz</span>${ARW}</button></div>`;
 }
@@ -1684,7 +1688,7 @@ function vStudio(){
   let body;
   if(studioTab==="schede"){
     body=TOPICS.map(t=>{
-      const blocks=SHEETS[t.id].map(b=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div>`).join("");
+      const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${bq[bi]?mqHTML(bq[bi]):""}</div>`).join("");
       return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Fatto, vai al quiz</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
   }else{
