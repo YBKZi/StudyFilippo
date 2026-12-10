@@ -249,6 +249,12 @@ body.swiping #view,body.swiping .swghost{will-change:transform}body.swiping #vie
 .seg button[aria-pressed=true]{background:#fff;color:var(--acc2);box-shadow:0 4px 14px -4px rgba(184,23,79,.25)}
 
 /* schede */
+.sheetb{display:flex;align-items:center;gap:6px;width:100%;padding:18px;min-height:68px;border-radius:24px;text-align:left;font:inherit;color:inherit;transition:transform .12s}.sheetb:active{transform:scale(.99)}
+.sheetb .nm{flex:1;font-weight:700;font-size:17.5px;line-height:1.25}.sheetb .nm small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.rdp{display:grid;gap:8px}.rdh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--muted)}.rdh b{color:var(--acc2);font-size:14px}
+.rdt{display:flex;gap:2px;align-items:center}.rdd{flex:1;min-width:0;height:22px;position:relative;background:none;border:0;padding:0}.rdd::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:6px;border-radius:99px;background:rgba(184,23,79,.16);transition:background .25s}.rdd.d::before{background:var(--acc)}.rdd.c::before{background:var(--grad);box-shadow:0 0 0 3px rgba(236,64,122,.2)}
+.rdn{display:flex;gap:10px}.rdn .cta{flex:1}.rdb{flex:none;width:54px;padding:0;color:var(--acc2);background:rgba(255,255,255,.7);border:1px solid var(--line);box-shadow:none}
+.rdx{justify-content:center}.rdr .rd{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
 .sheet{border-radius:24px;overflow:hidden}
 .sheet>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:18px;cursor:pointer;min-height:68px}
 .sheet>summary::-webkit-details-marker{display:none}
@@ -1315,7 +1321,7 @@ const EX_SEED=[
 let EXMS=store.get("ex",[]);
 EXMS.forEach(x=>{if(x.kind!=="Materia"&&!x.name){x.name=(x.kind==="Prova"&&x.n==1&&x.id==="stat-p1")?"Prima prova":((x.kind||"Modulo")+(x.n?" "+x.n:""));x.kind="Modulo"}});
 EX_SEED.forEach(x=>{if(!EXMS.some(y=>y.id===x.id))EXMS.push(Object.assign({},x))});
-let EXUI=null,SUBJ=null,MODID=null,EXCONF=null,PMOD=null,READER=null;
+let EXUI=null,SUBJ=null,MODID=null,EXCONF=null,PMOD=null,READER=null,RDI=0;
 const exList=()=>EXMS.filter(x=>!x.x);
 const EXDEL=false;/* il tasto elimina è nascosto per ora */
 const EXADD=false;/* il + dei moduli è nascosto per ora */
@@ -1397,7 +1403,7 @@ let NAV0=null;try{NAV0=JSON.parse(sessionStorage.getItem("sf.nav")||"null")}catc
 let view=NAV0&&["piano","studio","flash"].includes(NAV0.v)?NAV0.v:"piano";
 try{history.replaceState(null,"","#"+view)}catch(_){}
 let SES=null,tmr=null,revFilter="all",studioTab=NAV0&&NAV0.s==="quiz"?"quiz":"schede",openSheet=null,calc={g:4,w:1};
-function saveNav(){try{const live=SES&&!SES.done&&view==="quiz";sessionStorage.setItem("sf.nav",JSON.stringify({v:view,s:studioTab,y:Math.round(window.scrollY||0),cid:CID,ses:live?Object.assign({},SES,{at:0}):null}))}catch(_){}}
+function saveNav(){try{const live=SES&&!SES.done&&view==="quiz";sessionStorage.setItem("sf.nav",JSON.stringify({v:view,s:studioTab,y:Math.round(window.scrollY||0),cid:CID,rd:(view==="studio"&&READER)?{t:READER,i:RDI}:null,ses:live?Object.assign({},SES,{at:0}):null}))}catch(_){}}
 window.addEventListener("pagehide",saveNav);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNav()});
 let FCS={top:"all",only:false,idx:0,flip:false,deck:null};
 
@@ -1411,6 +1417,7 @@ const ICON={
 };
 const TABN={esami:"Esami",piano:"Panoramica",studio:"Studio",quiz:"Quiz",flash:"Flash",formule:"Formule"};
 setCourse(defCourse(),true);
+try{if(NAV0&&NAV0.rd&&NAV0.cid===CID&&TOPMAP[NAV0.rd.t]&&view==="studio"){READER=NAV0.rd.t;RDI=+NAV0.rd.i||0}}catch(_){}
 try{if(NAV0&&NAV0.ses&&NAV0.cid===CID&&Array.isArray(NAV0.ses.ids)&&NAV0.ses.ids.length&&NAV0.ses.ids.every(id=>BYID[id])&&NAV0.ses.i<NAV0.ses.ids.length){SES=NAV0.ses;view="quiz";if(SES.kind==="sim")startTimer()}}catch(_){SES=null}
 
 const VORD=["esami","piano","studio","quiz","flash","formule"];
@@ -1565,7 +1572,7 @@ function roundIds(t,n,all){
 function startTopicRound(t,all,n){startSession(roundIds(t,n||10,all),TOPMAP[t].name,{topic:t})}
 function runStep(s,n){
   SES=null;stopTimer();
-  if(s.k==="sheet"){READER=s.t;RDQ.st={};studioTab="schede";go("studio");return}
+  if(s.k==="sheet"){READER=s.t;RDI=0;RDQ.st={};studioTab="schede";go("studio");return}
   if(s.k==="quiz"){startTopicRound(s.t,s.all,n);return}
   if(s.k==="err"){startSession(shuffle(Object.keys(ERR).filter(id=>BYID[id])).slice(0,15),"Ripasso errori");return}
   revFilter="all";startSim();
@@ -1696,18 +1703,19 @@ function vPiano(){
 
 /* ---------- STUDIO ---------- */
 function vReader(t){
-  const T=TOPMAP[t],bq=blockQs(t),blocks=SHEETS[t].map((b,bi)=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>${mqsHTML(bq[bi])}`).join("");
-  return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio">${blocks}<button class="btn cta" data-done="${t}"><span>Passa alle domande</span>${ARW}</button></div>`;
+  const T=TOPMAP[t],bs=SHEETS[t],n=bs.length,i=Math.max(0,Math.min(RDI,n-1)),b=bs[i],bq=blockQs(t),last=i===n-1;
+  const dots=bs.map((_,k)=>`<button class="rdd ${k<i?"d":k===i?"c":""}" data-rd="${k}" aria-label="Paragrafo ${k+1}"></button>`).join("");
+  const card=`<section class="glass card rd" id="rd-${i}"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[i])}</div></section>`;
+  const nav=last?`<button class="btn cta" data-done="${t}"><span>Passa alle domande</span>${ARW}</button><div class="chips rdx"><button class="chip" data-fc="${t}">Flashcard</button><button class="chip" data-corso="${t}">${C.corsoL}</button></div>`
+    :`<div class="rdn">${i>0?`<button class="btn rdb" data-rd="${i-1}" aria-label="Paragrafo precedente"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`:""}<button class="btn cta" data-rd="${i+1}"><span>Avanti</span>${ARW}</button></div>`;
+  return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio rdr"><div class="rdp"><div class="rdh"><b>Paragrafo ${i+1} di ${n}</b><span>${last?"ultimo":"ne mancano "+(n-1-i)}</span></div><div class="rdt">${dots}</div></div>${card}${nav}</div>`;
 }
 function vStudio(){
   if(READER&&TOPMAP[READER])return vReader(READER);
   const seg=`<div class="seg" role="tablist"><button data-studio="schede" aria-pressed="${studioTab==="schede"}">Schede</button><button data-studio="quiz" aria-pressed="${studioTab==="quiz"}">Domande</button></div>`;
   let body;
   if(studioTab==="schede"){
-    body=TOPICS.map(t=>{
-      const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[bi])}</div>`).join("");
-      return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande · ${sheetMin(t.id)+Math.round(topQs(t.id).length*.4)} min</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Passa alle domande</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
+    body=TOPICS.map(t=>`<button class="sheetb glass" data-sheet="${t.id}">${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande · ${sheetMin(t.id)+Math.round(topQs(t.id).length*.4)} min</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join("");
   }else if(studioTab==="quiz"){
     return `<header class="top"><div><h1>Studio</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${seg}${quizInner()}</div>`;
   }else{
@@ -2363,7 +2371,7 @@ document.addEventListener("mouseup",lpEnd);
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".exr[data-mid]"))e.preventDefault()});
 document.addEventListener("click",e=>{if(Date.now()-DRAGGED<450){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-go],[data-act],[data-topic],[data-sheet],[data-fc],[data-set],[data-calc],[data-rev],[data-ftop],[data-trap],[data-trapt],[data-studio],[data-src],[data-corso],[data-pool],[data-nu],[data-ord],[data-exf],[data-step],[data-done],[data-qa]");
+  const t=e.target.closest("[data-go],[data-act],[data-topic],[data-sheet],[data-fc],[data-set],[data-calc],[data-rev],[data-ftop],[data-trap],[data-trapt],[data-studio],[data-src],[data-corso],[data-pool],[data-nu],[data-ord],[data-exf],[data-step],[data-done],[data-qa],[data-rd]");
   if(!t)return;
   const D=t.dataset;
   if(D.lock)return;
@@ -2399,6 +2407,7 @@ document.addEventListener("click",e=>{
   if(D.corso){startSession(fl(corsoTop(D.corso)).map(q=>q.id),C.corsoL+" · "+TOPMAP[D.corso].short);return}
   if(D.pool){SETT.pool=D.pool;store.set("sett",SETT);const g=t.parentElement;if(g)g.querySelectorAll("[data-pool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pool===D.pool||(D.pool!=="tutte"&&b.dataset.pool==="corso"))));return}
   if(D.topic){SES=null;startTopicRound(D.topic);return}
+  if(D.rd!==undefined){RDI=+D.rd||0;render();window.scrollTo(0,0);return}
   if(D.qa){const p=D.qa.split("|"),id=p[0],S=RDQ.st[id];if(!S||S.a!==undefined||!BYID[id])return;
     const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow();S.a=oi;record(id,oi);const ok=oi===q.ans,el=document.getElementById("mq-"+id),box=el&&el.closest(".mqs");if(box){const n0=box.children.length;box.outerHTML=mqsHTML(box.dataset.ids.split(","));const nb=document.querySelector("#mq-"+id).closest(".mqs");if(nb.children.length>n0)nb.lastElementChild.classList.add("rise")}else if(el)el.outerHTML=mqHTML(id);
     snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);
@@ -2406,7 +2415,7 @@ document.addEventListener("click",e=>{
     return}
   if(D.step){const x=tState(D.step);runStep(!x.read&&x.seen===0?{k:"sheet",t:D.step}:{k:"quiz",t:D.step});return}
   if(D.done){if(!READ[CID+":"+D.done]){READ[CID+":"+D.done]=true;store.set("read",READ);touch();toast("+30 XP");snd("ok")}READER=null;autoPlan();SES=null;startReadRound(D.done);return}
-  if(D.sheet){openSheet=D.sheet;studioTab="schede";go("studio");const el=document.getElementById("sheet-"+D.sheet);if(el)el.scrollIntoView({block:"start"});return}
+  if(D.sheet){READER=D.sheet;RDI=0;studioTab="schede";go("studio");window.scrollTo(0,0);return}
   if(D.fc){FCS={top:D.fc,only:false,idx:0,flip:false,deck:null};go("flash");return}
   if(D.studio){studioTab=D.studio;if(view!=="studio")go("studio");else render();return}
   if(D.trapt){studioTab="quiz";go("studio");return}
