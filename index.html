@@ -430,7 +430,7 @@ div.flip .face{position:static}
 /* barra in basso */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 12px calc(10px + var(--safe-b));pointer-events:none;transition:transform .3s}
 .tabbar.hide{transform:translateY(130%)}
-.tb-in{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:8px 8px;border-radius:999px;background:rgba(255,248,251,.8);border:1px solid rgba(255,255,255,.9);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 1px 0 #fff inset,0 18px 40px -10px rgba(150,25,75,.3)}
+.tb-in{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:0;padding:8px 8px;border-radius:999px;background:rgba(255,248,251,.8);border:1px solid rgba(255,255,255,.9);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 1px 0 #fff inset,0 18px 40px -10px rgba(150,25,75,.3)}
 .tab{display:flex;align-items:center;justify-content:center;padding:0;min-width:0;color:var(--muted);transition:color .2s}
 .tab .ic{width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-style:normal;background:rgba(255,255,255,.7);border:1px solid rgba(184,23,79,.08);transition:background .2s,color .2s,box-shadow .2s}
 .tab .ic span{font-size:10.5px;font-weight:700;line-height:1}
@@ -525,7 +525,7 @@ textarea#msgtxt:focus,input#cfgemail:focus{border-color:var(--acc);box-shadow:0 
 input#cfgemail{flex:1 1 200px;width:auto;min-height:44px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2)}
 .chk input{margin-top:3px;accent-color:var(--acc);width:18px;height:18px;flex:none}
-.tb-in{grid-template-columns:repeat(5,1fr)}
+.tb-in{grid-template-columns:repeat(var(--n,5),1fr)}
 
 /* tasto tema */
 .top .hr{display:flex;align-items:center;gap:8px}
@@ -1381,7 +1381,7 @@ const dot=t=>`<i class="dot" style="background:${COL[t]}"></i>`;
 
 /* ---------- stato ---------- */
 const VIEWS=["piano","studio","quiz","flash","formule","materia"];
-const TABS=["piano","studio","quiz","flash","formule"];
+const TABS=["piano","studio","flash"];
 const allViews=()=>TABS;
 let HDEPTH=0,SLIDE=0;
 const HASH0=location.hash.slice(1);
@@ -1487,7 +1487,7 @@ function renderTabs(){
   const t=$("#tabs");t.classList.toggle("hide",!!hide);
   const vs=allViews();
   if(!TABB||t.querySelectorAll(".tab").length!==vs.length){
-    t.innerHTML=`<div class="tb-in">${vs.map(v=>`<button class="tab" data-go="${v}" aria-label="${TABN[v]}"><i class="ic"><i class="pl">${ICON[v]}</i><span>${TABN[v]}</span></i></button>`).join("")}</div>`;
+    t.innerHTML=`<div class="tb-in" style="--n:${vs.length}">${vs.map(v=>`<button class="tab" data-go="${v}" aria-label="${TABN[v]}"><i class="ic"><i class="pl">${ICON[v]}</i><span>${TABN[v]}</span></i></button>`).join("")}</div>`;
     TABB=true;tabsE({});tabsMeasure();try{document.fonts&&document.fonts.ready.then(tabsMeasure)}catch(_){}
   }
   const target={};vs.forEach(v=>target[v]=view===v?1:0);
@@ -1684,13 +1684,15 @@ function vReader(t){
 }
 function vStudio(){
   if(READER&&TOPMAP[READER])return vReader(READER);
-  const seg=`<div class="seg" role="tablist"><button data-studio="schede" aria-pressed="${studioTab==="schede"}">Schede</button><button data-studio="trappole" aria-pressed="${studioTab==="trappole"}">Trappole</button></div>`;
+  const seg=`<div class="seg" role="tablist"><button data-studio="schede" aria-pressed="${studioTab==="schede"}">Schede</button><button data-studio="quiz" aria-pressed="${studioTab==="quiz"}">Quiz</button></div>`;
   let body;
   if(studioTab==="schede"){
     body=TOPICS.map(t=>{
       const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${bq[bi]?mqHTML(bq[bi]):""}</div>`).join("");
       return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Fatto, vai al quiz</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
+  }else if(studioTab==="quiz"){
+    return `<header class="top"><div><h1>Studio</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${seg}${quizInner()}</div>`;
   }else{
     body=TRAPS.map((t,i)=>`<article class="trap glass"><span class="eyebrow">${dot(t.top)}${esc(TOPMAP[t.top].short)}</span><h3>${esc(t.t)}</h3><p>${md(t.b)}</p><button class="chip" data-trap="${i}">Esercitati · ${t.q.length} domande</button></article>`).join("");
   }
@@ -1772,13 +1774,16 @@ function leave(){SES=null;stopTimer();go("piano")}
 /* ---------- QUIZ home ---------- */
 function vQuiz(){
   if(SES)return SES.done?vResult():vSession();
+  return `<header class="top"><div><h1>Quiz</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${quizInner()}</div>`;
+}
+function quizInner(){
   const nerr=Object.keys(ERR).filter(id=>BYID[id]).length;
   const T=qTotals(),nu=SETT.nu;
   const st=nextStep(),curT=(st.k==="sheet"||st.k==="quiz")?st.t:null;
   const tl=TOPICS.map(t=>({t,s:tState(t.id)})).sort((a,b)=>(b.t.id===curT)-(a.t.id===curT)||a.s.done-b.s.done||(WT(b.t.id)*(1-b.s.m))-(WT(a.t.id)*(1-a.s.m)));
   const tiles=tl.map(({t,s})=>{const pc=Math.round(s.m*100),ex=topQs(t.id).length-realQs(t.id).length;return `<button class="glass tq ${t.id===curT?"cur":""} ${s.done?"dn":""}" data-topic="${t.id}" style="--sc:${COL[t.id]}"><span class="rng">${ringSVG(s.m,11)}<b class="num">${pc}%</b></span><span class="nm">${esc(t.name)}</span><span class="meta num">${s.ok}/${s.n} del corso${ex?" · +"+ex+" extra":""}</span>${t.id===curT?'<span class="tg">Adesso</span>':s.done?'<span class="tg">Fatto</span>':""}</button>`}).join("");
   const HH=HIST.filter(h=>(h.c||"stat")===CID),hist=HH.length?`<section class="glass card"><div class="ch"><h2>Ultime simulazioni</h2></div><div class="hist">${HH.slice(0,5).map(h=>{const d=new Date(h.t);return `<div class="h"><span class="small muted">${d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})} · ${h.r} ✓ · ${h.w} ✕ · ${h.b} vuote</span><b class="num">${fmt(voto(h.pts))}<small> /${C.vmax}</small></b></div>`}).join("")}</div></section>`:"";
-  return `<header class="top"><div><h1>Quiz</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">
+  return `
   <h2 class="sh">Per argomento</h2>
   <div class="topics">${tiles}</div>
   <h2 class="sh">Altro</h2>
@@ -1805,7 +1810,7 @@ function vQuiz(){
     <div class="switch"><span>Avanza da solo se è giusta</span><button data-set="auto" aria-pressed="${SETT.auto!==false}" aria-label="Avanza da solo"></button></div>
     <div class="switch"><span>Suoni</span><button data-set="snd" aria-pressed="${SETT.snd!==false}" aria-label="Suoni"></button></div>
     <div class="switch"><span>Correzione dopo ogni risposta<small>Solo in allenamento. Spenta: vedi tutto alla fine.</small></span><button data-set="fb" aria-pressed="${SETT.fb}" aria-label="Correzione immediata"></button></div>
-  </section></div>`;
+  </section>`;
 }
 
 function tagsHTML(q,srcOnly){return `<div class="tags">${srcOnly?"":`<span class="tag">${dot(q.top)}${esc(TOPMAP[q.top].short)}</span>`}<span class="tag src ${q.real?"real":""}">${q.real?esc(q.src):"Extra"}</span></div>`}
@@ -2386,7 +2391,7 @@ document.addEventListener("click",e=>{
   if(D.sheet){openSheet=D.sheet;studioTab="schede";go("studio");const el=document.getElementById("sheet-"+D.sheet);if(el)el.scrollIntoView({block:"start"});return}
   if(D.fc){FCS={top:D.fc,only:false,idx:0,flip:false,deck:null};go("flash");return}
   if(D.studio){studioTab=D.studio;if(view!=="studio")go("studio");else render();return}
-  if(D.trapt){studioTab="trappole";go("studio");return}
+  if(D.trapt){studioTab="quiz";go("studio");return}
   if(D.set){SETT[D.set]=!SETT[D.set];store.set("sett",SETT);t.setAttribute("aria-pressed",String(!!SETT[D.set]));return}
   if(D.calc){const k=D.calc[0],up=D.calc[1]==="+";calc[k]=Math.max(0,Math.min(SIM_N,calc[k]+(up?1:-1)));if(calc.g+calc.w>SIM_N){if(k==="g")calc.w=SIM_N-calc.g;else calc.g=SIM_N-calc.w}const c=document.querySelector(".calc");if(c)c.outerHTML=calcHTML();return}
   if(D.rev){revFilter=D.rev;render();return}
