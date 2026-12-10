@@ -891,6 +891,8 @@ body.exs-open{overflow:hidden}
 .more .strat{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .vp{color:var(--acc2);font-weight:800}
 .vp.up{display:inline-block;color:var(--ok);animation:pop .45s cubic-bezier(.3,.8,.3,1)}
+.vn .cdp{margin-left:auto;font-size:13.5px;color:var(--acc2);font-weight:700}
+.vt .vn .dlt{margin-left:0}
 </style>
 </head>
 <body>
@@ -1627,11 +1629,10 @@ function vPiano(){
   const info=impPanel();
   return `<header class="top"><div><h1>Oggi</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
-  <section class="glass card vt"><div class="vh"><span class="eyebrow">Se facessi l'esame ora</span><span class="pl2">${cd}</span></div>
-    <div class="vn"><b class="cu num" data-from="${vf}" data-to="${v}" data-dec="1">${fv(vf)}</b><span>/${C.vmax}</span>${Math.abs(dv)>=.1?`<em class="dlt ${dv>0?"up":"dn"} num">${dv>0?"+":"−"}${fv(Math.abs(dv))} oggi</em>`:""}</div>
+  <section class="glass card vt"><div class="vn"><b class="cu num" data-from="${vf}" data-to="${v}" data-dec="1">${fv(vf)}</b><span>/${C.vmax}</span><span class="pl2 cdp">${cd}</span>${Math.abs(dv)>=.1?`<em class="dlt ${dv>0?"up":"dn"} num">${dv>0?"+":"−"}${fv(Math.abs(dv))} oggi</em>`:""}</div>
     <div class="bar big"><i style="width:${Math.round(v/C.vmax*100)}%"></i></div></section>
   ${goCard()}
-  <section class="glass lvb td"><b class="num">Oggi ${T}/${G}</b><div class="bar"><i style="width:${Math.min(100,Math.round(T/G*100))}%"></i></div><span class="pl2 sk ${sk?"":"off"}">${FLAME}<b class="num">${sk}</b></span></section>
+  <section class="glass lvb td"><b class="num">${T}/${G} domande oggi</b><div class="bar"><i style="width:${Math.min(100,Math.round(T/G*100))}%"></i></div><span class="pl2 sk ${sk?"":"off"}">${FLAME}<b class="num">${sk}</b></span></section>
   <section class="glass card sg"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
   <details class="glass card more"><summary>Strategia d'esame</summary>${C.id==="stat"?statExtra():f3Extra()}</details>
   ${exDelBox((EXMS.find(y=>!y.x&&courseOf(y)===CID)||{}).subj,PMOD&&EXMS.find(y=>y.id===PMOD&&!y.x))}
@@ -1825,7 +1826,7 @@ function vResult(){
     <div class="why"><b>Perché</b><span>${md(q.note)}</span></div></article>`}).join("")||`<p class="muted">Nessuna domanda qui.</p>`;
   const rw=r.xp!==undefined?(()=>{const bd=[];if(r.mastered)bd.push("Argomento padroneggiato");if(r.goal)bd.push("Obiettivo di oggi raggiunto");if(r.streakUp&&r.sk>1)bd.push("Serie di "+r.sk+" giorni");if(r.best>=3)bd.push("Combo ×"+r.best);if(r.lvUp)bd.push("Livello "+r.lv);
     const d=Math.round((r.v1-r.v0)*10)/10;
-    return `<section class="glass card rew"><span class="eyebrow">Se facessi l'esame ora</span><div class="vn"><span class="vfrom num">${fv(r.v0)}</span><span class="ar">→</span><b class="cu num" data-from="${r.v0}" data-to="${r.v1}" data-dec="1">${fv(r.v0)}</b><span>/${C.vmax}</span>${d>=.1?`<em class="dlt up num">+${fv(d)}</em>`:""}</div>${bd.length?`<div class="bdg">${bd.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
+    return `<section class="glass card rew"><div class="vn"><span class="vfrom num">${fv(r.v0)}</span><span class="ar">→</span><b class="cu num" data-from="${r.v0}" data-to="${r.v1}" data-dec="1">${fv(r.v0)}</b><span>/${C.vmax}</span>${d>=.1?`<em class="dlt up num">+${fv(d)}</em>`:""}</div>${bd.length?`<div class="bdg">${bd.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
     ${r.tp&&r.m0!==null?`<div class="dl"><span>${esc(TOPMAP[r.tp].short)}</span><b class="num">${r.m0}% → ${r.m1}%</b></div>`:""}
     <div class="dl"><span>Punti esperienza</span><b class="num">+${r.xp} XP</b></div></section>`})():"";
   const ns=nextStep(),nsi=stepInfo(ns),nxt=!sim?`<button class="btn cta" data-act="step"><span>Continua · ${esc(nsi.eb)} ${esc(nsi.ti)}</span>${ARW}</button>`:"";
