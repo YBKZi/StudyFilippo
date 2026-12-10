@@ -806,6 +806,7 @@ body.exs-open{overflow:hidden}
 .pl2.sk.off{opacity:.55;filter:grayscale(.7)}
 .go .gt{font-family:var(--fd);font-weight:800;font-size:31px;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
 .go .gs{color:var(--ink2);font-weight:600}
+.lvb.td,.card.sg{cursor:pointer;transition:transform .12s}.lvb.td:active,.card.sg:active{transform:scale(.985)}
 .cta{width:100%;min-height:64px;font-size:18px;border-radius:22px;margin-top:12px;position:relative}
 .cta::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 0 rgba(236,64,122,.55);animation:ctar 2.4s ease-out infinite}
 @keyframes ctar{0%{box-shadow:0 0 0 0 rgba(236,64,122,.55)}70%,100%{box-shadow:0 0 0 12px rgba(236,64,122,0)}}
@@ -1550,7 +1551,7 @@ function nextStep(){
 const sheetMin=t=>Math.max(2,Math.round(SHEETS[t].reduce((a,b)=>a+b[1].join(" ").split(/\s+/).length,0)/120));
 function stepInfo(s){
   if(s.k==="sheet")return{eb:"Leggi",ti:TOPMAP[s.t].name,su:"Scheda · "+sheetMin(s.t)+" min",btn:"Inizia a leggere"};
-  if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Quiz",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Inizia il quiz"}}
+  if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Domande",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Inizia il quiz"}}
   if(s.k==="err")return{eb:"Ripasso",ti:"I tuoi errori",su:Math.min(15,s.n)+" domande",btn:"Ripassa"};
   return{eb:"Prova",ti:"Simulazione d'esame",su:SIM_N+" domande",btn:"Inizia la simulazione"};
 }
@@ -1671,15 +1672,15 @@ function f3Extra(){
 }
 function vPiano(){
   const nf=QS.filter(q=>q.id in LAST).length,pf=Math.round(nf/Math.max(1,QS.length)*100),dl=daysLeft();
-  const cd=dl>1?dl+" giorni":dl===1?"Domani":dl===0?"Oggi":"Conclusa";
+  const cd=dl>1?"-"+dl+" giorni":dl===1?"-1 giorno":dl===0?"Oggi":"Conclusa";
   const seq=topicOrder(),done=seq.filter(t=>tState(t).done).length,st=nextStep();
   const segs=seq.map(t=>{const x=tState(t);return `<i class="${x.done?"ok":""} ${(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all?"cur":""}" style="--f:${Math.round(x.m*100)}%"></i>`}).join("");
   const info=impPanel();
   return `<header class="top"><div><h1>Panoramica</h1></div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
   ${goCard()}
-  <section class="glass lvb td"><b class="num">${nf}/${QS.length} domande</b><div class="bar"><i style="width:${pf}%"></i></div><b class="num pf">${pf}%</b></section>
-  <section class="glass card sg"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
+  <section class="glass card sg" role="button" tabindex="0" data-studio="schede"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
+  <section class="glass lvb td" role="button" tabindex="0" data-studio="quiz"><b class="num">${nf}/${QS.length} domande</b><div class="bar"><i style="width:${pf}%"></i></div><b class="num pf">${pf}%</b></section>
   <details class="glass card more"><summary>Strategia d'esame</summary>${C.id==="stat"?statExtra():f3Extra()}</details>
   ${exDelBox((EXMS.find(y=>!y.x&&courseOf(y)===CID)||{}).subj,PMOD&&EXMS.find(y=>y.id===PMOD&&!y.x))}
   </div>`;
@@ -1692,7 +1693,7 @@ function vReader(t){
 }
 function vStudio(){
   if(READER&&TOPMAP[READER])return vReader(READER);
-  const seg=`<div class="seg" role="tablist"><button data-studio="schede" aria-pressed="${studioTab==="schede"}">Schede</button><button data-studio="quiz" aria-pressed="${studioTab==="quiz"}">Quiz</button></div>`;
+  const seg=`<div class="seg" role="tablist"><button data-studio="schede" aria-pressed="${studioTab==="schede"}">Schede</button><button data-studio="quiz" aria-pressed="${studioTab==="quiz"}">Domande</button></div>`;
   let body;
   if(studioTab==="schede"){
     body=TOPICS.map(t=>{
@@ -1782,7 +1783,7 @@ function leave(){SES=null;stopTimer();go("piano")}
 /* ---------- QUIZ home ---------- */
 function vQuiz(){
   if(SES)return SES.done?vResult():vSession();
-  return `<header class="top"><div><h1>Quiz</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${quizInner()}</div>`;
+  return `<header class="top"><div><h1>Domande</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${quizInner()}</div>`;
 }
 function quizInner(){
   const nerr=Object.keys(ERR).filter(id=>BYID[id]).length;
