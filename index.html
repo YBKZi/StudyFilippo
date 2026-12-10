@@ -1391,9 +1391,12 @@ const TABS=["piano","studio","flash"];
 const allViews=()=>TABS;
 let HDEPTH=0,SLIDE=0;
 const HASH0=location.hash.slice(1);
-let view="piano";
+let NAV0=null;try{NAV0=JSON.parse(sessionStorage.getItem("sf.nav")||"null")}catch(_){}
+let view=NAV0&&["piano","studio","flash"].includes(NAV0.v)?NAV0.v:"piano";
 try{history.replaceState(null,"","#"+view)}catch(_){}
-let SES=null,tmr=null,revFilter="all",studioTab="schede",openSheet=null,calc={g:4,w:1};
+let SES=null,tmr=null,revFilter="all",studioTab=NAV0&&NAV0.s==="quiz"?"quiz":"schede",openSheet=null,calc={g:4,w:1};
+function saveNav(){try{if(SES&&!SES.done)return;sessionStorage.setItem("sf.nav",JSON.stringify({v:view,s:studioTab,y:Math.round(window.scrollY||0)}))}catch(_){}}
+window.addEventListener("pagehide",saveNav);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNav()});
 let FCS={top:"all",only:false,idx:0,flip:false,deck:null};
 
 const ICON={
@@ -2067,6 +2070,7 @@ async function initSync(){
   }
   SYNC.role="student";
   render();
+  if(NAV0&&NAV0.y>0&&NAV0.v===view){const y=NAV0.y;NAV0=null;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y)))}
   /* primo allineamento: i progressi di questo telefono e quelli online si uniscono, comandano i più recenti e nessuno viene azzerato */
   try{
     const r=await getRemote();
