@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Avvisi</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1A0B14;color:#fff;font:600 17px system-ui,sans-serif;text-align:center;padding:24px}button{font:800 18px system-ui;padding:16px 28px;border:0;border-radius:16px;background:linear-gradient(135deg,#ff5fa2,#ff2d87);color:#fff}#m{min-height:1.4em;opacity:.85}</style></head>
-<body><button id="b">Attiva avvisi</button><div id="m"></div>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1A0B14;color:#fff;font:600 17px system-ui,sans-serif;text-align:center;padding:24px}button{font:800 18px system-ui;padding:16px 28px;border:0;border-radius:16px;background:linear-gradient(135deg,#ff5fa2,#ff2d87);color:#fff}button.s{background:#3a2230;font-size:16px}#m{min-height:1.4em;opacity:.85}</style></head>
+<body><button id="b">Attiva avvisi</button><button id="o" class="s"></button><div id="m"></div>
 <script>
 const U="https://fxzdmjixwiekdiivpmgj.supabase.co/functions/v1/push",m=document.getElementById("m");
 const code=(/[#&]c=([^&]+)/.exec(location.hash)||[])[1]||"";
 const post=b=>fetch(U,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json().catch(()=>({})));
+const ob=document.getElementById("o"),ow=()=>{try{return localStorage.getItem("sf.owner")==="1"}catch(_){return false}},pt=()=>{ob.textContent=ow()?"Avvisa anche per le mie aperture":"Non avvisarmi per le mie aperture"};
+pt();ob.onclick=()=>{try{ow()?localStorage.removeItem("sf.owner"):localStorage.setItem("sf.owner","1")}catch(_){}pt();m.textContent=ow()?"Le aperture da questo telefono non mandano avvisi":"Le aperture da questo telefono mandano avvisi"};
 document.getElementById("b").onclick=async()=>{try{
   m.textContent="…";
   if(!("serviceWorker" in navigator)||!("PushManager" in window)){m.textContent="Browser non compatibile";return}
