@@ -2295,7 +2295,7 @@ function sfPing(){try{
   if(location.hostname!=="ybkzi.github.io"||localStorage.getItem("sf.owner"))return;
   const n=Date.now();if(n-(+localStorage.getItem("sf.ping")||0)<1200000)return;
   localStorage.setItem("sf.ping",String(n));
-  fetch("https://ntfy.sh/sf-d383691411a040c33df9/publish?title="+encodeURIComponent("Filippo")+"&message="+encodeURIComponent("Ha aperto l'app")+"&tags=books",{mode:"no-cors",keepalive:true}).catch(()=>{});
+  fetch("https://ntfy.sh/sf-d383691411a040c33df9/publish?title="+encodeURIComponent("Filippo è online")+"&message="+encodeURIComponent("Ha aperto l'app")+"&tags=books",{mode:"no-cors",keepalive:true}).catch(()=>{});
 }catch(_){}}
 sfPing();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sfPing()});
 })();
