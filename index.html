@@ -252,9 +252,10 @@ body.swiping #view,body.swiping .swghost{will-change:transform}body.swiping #vie
 .sheetb{display:flex;align-items:center;gap:6px;width:100%;padding:18px;min-height:68px;border-radius:24px;text-align:left;font:inherit;color:inherit;transition:transform .12s}.sheetb:active{transform:scale(.99)}
 .sheetb .nm{flex:1;font-weight:700;font-size:17.5px;line-height:1.25}.sheetb .nm small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .rdp{display:grid;gap:8px}.rdh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--muted)}.rdh b{color:var(--acc2);font-size:14px}
-.rdt{display:flex;gap:2px;align-items:center}.rdd{flex:1;min-width:0;height:22px;position:relative;background:none;border:0;padding:0}.rdd::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:6px;border-radius:99px;background:rgba(184,23,79,.16);transition:background .25s}.rdd.d::before{background:var(--acc)}.rdd.c::before{background:var(--grad);box-shadow:0 0 0 3px rgba(236,64,122,.2)}
+.rdt{display:flex;gap:2px;align-items:center}.rdd{flex:1;min-width:0;height:22px;position:relative;background:none;border:0;padding:0}.rdd::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:6px;border-radius:99px;background:rgba(184,23,79,.16);transition:background .25s}.rdd.d::before{background:var(--acc)}.rdd.c::before{background:rgba(236,64,122,.5);box-shadow:0 0 0 3px rgba(236,64,122,.2)}.rdd.c.d::before{background:var(--grad)}
 .rdn{display:flex;gap:10px}.rdn .cta{flex:1}.rdb{flex:none;width:54px;padding:0;color:var(--acc2);background:rgba(255,255,255,.7);border:1px solid var(--line);box-shadow:none}
-.rdx{justify-content:center}.rdr .rd{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
+.rdx{justify-content:center}.rdr .rd{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}.rdr .rd.rf{animation-name:rdf}.rdr .rd.rb{animation-name:rdbk}.rdn .cta::before{display:none}
+@keyframes rdf{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}@keyframes rdbk{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
 .sheet{border-radius:24px;overflow:hidden}
 .sheet>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:18px;cursor:pointer;min-height:68px}
 .sheet>summary::-webkit-details-marker{display:none}
@@ -907,12 +908,12 @@ body.exs-open{overflow:hidden}
 .vn .cdp{margin-left:auto;font-size:13.5px;color:var(--acc2);font-weight:700}
 .vt .vn .dlt{margin-left:0}
 .td .pf{color:var(--acc2);font-weight:800}
-.mq{display:grid;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.34);border:1px dashed rgba(184,23,79,.22)}
-[data-theme=dark] .mq{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
-.mq .mqn{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.mq .stem{font-size:14.5px;font-weight:600;line-height:1.4;color:var(--ink2)}
+.mq{display:grid;gap:10px;padding:14px 14px 14px 16px;border-radius:20px;background:linear-gradient(180deg,#FFF1F7,#FFE6EF);border:1.5px solid rgba(224,69,123,.38);box-shadow:inset 4px 0 0 var(--acc),0 12px 24px -16px rgba(184,23,79,.5)}
+[data-theme=dark] .mq{background:linear-gradient(180deg,rgba(240,98,156,.16),rgba(240,98,156,.08));border-color:rgba(240,98,156,.45)}
+.mq .mqn{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}.mq .mqn::before{content:"";width:14px;height:14px;background:var(--acc2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h6l-1 8 9-12h-6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h6l-1 8 9-12h-6z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mq .stem{font-size:15.5px;font-weight:700;line-height:1.4;color:var(--ink)}
 .mq .opts{gap:6px}
-.mq .opt{min-height:40px;padding:7px 10px;font-size:14px;grid-template-columns:24px minmax(0,1fr) 14px;gap:9px;border-radius:12px;box-shadow:none;background:rgba(255,255,255,.5);border-width:1px}
+.mq .opt{min-height:40px;padding:7px 10px;font-size:14px;grid-template-columns:24px minmax(0,1fr) 14px;gap:9px;border-radius:12px;box-shadow:none;background:#fff;border-width:1px}
 [data-theme=dark] .mq .opt{background:rgba(255,255,255,.06)}
 .mq .opt .lt{width:24px;height:24px;border-radius:8px;font-size:12px}
 .mq .opt.ok{background:var(--okbg)}.mq .opt.ko{background:var(--kobg)}
@@ -1321,7 +1322,7 @@ const EX_SEED=[
 let EXMS=store.get("ex",[]);
 EXMS.forEach(x=>{if(x.kind!=="Materia"&&!x.name){x.name=(x.kind==="Prova"&&x.n==1&&x.id==="stat-p1")?"Prima prova":((x.kind||"Modulo")+(x.n?" "+x.n:""));x.kind="Modulo"}});
 EX_SEED.forEach(x=>{if(!EXMS.some(y=>y.id===x.id))EXMS.push(Object.assign({},x))});
-let EXUI=null,SUBJ=null,MODID=null,EXCONF=null,PMOD=null,READER=null,RDI=0;
+let EXUI=null,SUBJ=null,MODID=null,EXCONF=null,PMOD=null,READER=null,RDI=0,RDDIR=0,RDVIS={};
 const exList=()=>EXMS.filter(x=>!x.x);
 const EXDEL=false;/* il tasto elimina è nascosto per ora */
 const EXADD=false;/* il + dei moduli è nascosto per ora */
@@ -1639,7 +1640,7 @@ function mqHTML(id,lbl){
 }
 function mqsHTML(list){
   if(!list||!list.length)return"";let h="";
-  for(let k=0;k<list.length;k++){const id=list[k];h+=mqHTML(id,list.length>1?"Domanda "+(k+1)+" di "+list.length:"");if(RDQ.st[id].a===undefined)break}
+  for(let k=0;k<list.length;k++){const id=list[k];h+=mqHTML(id,list.length>1?"Domanda flash · "+(k+1)+" di "+list.length:"Domanda flash");if(RDQ.st[id].a===undefined)break}
   return `<div class="mqs" data-ids="${list.join(",")}">${h}</div>`;
 }
 function startReadRound(t){
@@ -1703,10 +1704,13 @@ function vPiano(){
 }
 
 /* ---------- STUDIO ---------- */
+const rdDone=(t,k)=>{const l=blockQs(t)[k]||[];return l.length?l.every(id=>RDQ.st[id]&&RDQ.st[id].a!==undefined):!!RDVIS[t+":"+k]};
+function rdPaint(){const t=READER;if(!t)return;document.querySelectorAll(".rdd").forEach((d,k)=>d.classList.toggle("d",rdDone(t,k)))}
 function vReader(t){
   const T=TOPMAP[t],bs=SHEETS[t],n=bs.length,i=Math.max(0,Math.min(RDI,n-1)),b=bs[i],bq=blockQs(t),last=i===n-1;
-  const dots=bs.map((_,k)=>`<button class="rdd ${k<i?"d":k===i?"c":""}" data-rd="${k}" aria-label="Paragrafo ${k+1}"></button>`).join("");
-  const card=`<section class="glass card rd" id="rd-${i}"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[i])}</div></section>`;
+  RDVIS[t+":"+i]=1;const dir=RDDIR;RDDIR=0;
+  const dots=bs.map((_,k)=>`<button class="rdd ${rdDone(t,k)?"d":""} ${k===i?"c":""}" data-rd="${k}" aria-label="Paragrafo ${k+1}"></button>`).join("");
+  const card=`<section class="glass card rd ${dir>0?"rf":dir<0?"rb":""}" id="rd-${i}"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[i])}</div></section>`;
   const nav=last?`<button class="btn cta" data-done="${t}"><span>Passa alle domande</span>${ARW}</button><div class="chips rdx"><button class="chip" data-fc="${t}">Flashcard</button><button class="chip" data-corso="${t}">${C.corsoL}</button></div>`
     :`<div class="rdn">${i>0?`<button class="btn rdb" data-rd="${i-1}" aria-label="Paragrafo precedente"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`:""}<button class="btn cta" data-rd="${i+1}"><span>Avanti</span>${ARW}</button></div>`;
   return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio rdr"><div class="rdp"><div class="rdh"><b>Paragrafo ${i+1} di ${n}</b></div><div class="rdt">${dots}</div></div>${card}${nav}</div>`;
@@ -2300,6 +2304,7 @@ document.addEventListener("touchstart",e=>{
     TABDRAG=true;document.body.classList.add("swiping");return;
   }
   if(SWPEND)SWPEND();
+  if(READER&&view==="studio")return;
   if(e.touches.length!==1||!TABS.includes(view)||document.body.classList.contains("insession"))return;
   const t=e.touches[0],w=window.innerWidth;if(t.clientX<26||t.clientX>w-26)return;
   if(e.target.closest&&e.target.closest("input,textarea,select,.exform"))return;if(swScroller(e.target))return;
@@ -2307,6 +2312,9 @@ document.addEventListener("touchstart",e=>{
   TABDRAG=false;
   SW={x:t.clientX,y:t.clientY,t:Date.now(),lock:0,nb:undefined,dir:0,dx:0,W:w,mode:null,base:0,vx:0,lx:t.clientX,lt:Date.now()};
 },{passive:true});
+let RSW=null;
+document.addEventListener("touchstart",e=>{RSW=null;if(!(READER&&view==="studio")||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<26||t.clientX>window.innerWidth-26)return;if(e.target.closest&&e.target.closest("input,textarea,select"))return;RSW={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
+document.addEventListener("touchend",e=>{const s=RSW;RSW=null;if(!s||!READER||!SHEETS[READER])return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-s.t>800)return;const k=RDI+(dx<0?1:-1);if(k<0||k>=SHEETS[READER].length)return;RDDIR=dx<0?1:-1;RDI=k;render();window.scrollTo(0,0)},{passive:true});
 document.addEventListener("touchmove",e=>{
   if(!SW)return;const t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
   if(!SW.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)>Math.abs(dy)*1.4){SW.lock=1}else{SW=null;return}}
@@ -2408,10 +2416,10 @@ document.addEventListener("click",e=>{
   if(D.corso){startSession(fl(corsoTop(D.corso)).map(q=>q.id),C.corsoL+" · "+TOPMAP[D.corso].short);return}
   if(D.pool){SETT.pool=D.pool;store.set("sett",SETT);const g=t.parentElement;if(g)g.querySelectorAll("[data-pool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pool===D.pool||(D.pool!=="tutte"&&b.dataset.pool==="corso"))));return}
   if(D.topic){SES=null;startTopicRound(D.topic);return}
-  if(D.rd!==undefined){RDI=+D.rd||0;render();window.scrollTo(0,0);return}
+  if(D.rd!==undefined){const k=+D.rd||0;RDDIR=k>=RDI?1:-1;RDI=k;render();window.scrollTo(0,0);return}
   if(D.qa){const p=D.qa.split("|"),id=p[0],S=RDQ.st[id];if(!S||S.a!==undefined||!BYID[id])return;
     const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow();S.a=oi;record(id,oi);const ok=oi===q.ans,el=document.getElementById("mq-"+id),box=el&&el.closest(".mqs");if(box){const n0=box.children.length;box.outerHTML=mqsHTML(box.dataset.ids.split(","));const nb=document.querySelector("#mq-"+id).closest(".mqs");if(nb.children.length>n0)nb.lastElementChild.classList.add("rise")}else if(el)el.outerHTML=mqHTML(id);
-    snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);
+    snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);rdPaint();
     if(ok){const o=document.querySelector("#mq-"+id+" .opt.ok");if(o){const r=o.getBoundingClientRect(),dv=votoNow()-vb;if(dv>.04)floatTxt("+"+fv(dv),Math.max(8,r.right-90),r.top+r.height/2-12);burst(r.left+30,r.top+r.height/2,10)}}
     return}
   if(D.step){const x=tState(D.step);runStep(!x.read&&x.seen===0?{k:"sheet",t:D.step}:{k:"quiz",t:D.step});return}
