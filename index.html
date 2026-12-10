@@ -2292,8 +2292,8 @@ try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListene
 /* avviso di apertura: il server manda una notifica solo ai dispositivi registrati (non a questo), al massimo ogni 20 minuti */
 function sfPing(){try{
   if(location.hostname!=="ybkzi.github.io")return;
-  const n=Date.now();if(n-(+localStorage.getItem("sf.ping")||0)<1200000)return;
-  localStorage.setItem("sf.ping",String(n));
+  const n=Date.now();if(n-(+localStorage.getItem("sf.p2")||0)<1200000)return;
+  localStorage.setItem("sf.p2",String(n));
   fetch("https://fxzdmjixwiekdiivpmgj.supabase.co/functions/v1/push",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"a":"ping"}',keepalive:true}).catch(()=>{});
 }catch(_){}}
 sfPing();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sfPing()});
