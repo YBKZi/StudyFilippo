@@ -1348,13 +1348,14 @@ function renderTabs(){
 }
 window.addEventListener("resize",()=>{if(TABB)tabsMeasure()});
 const VFN=()=>({materia:vMateria,esami:vEsami,piano:vPiano,studio:vStudio,quiz:vQuiz,flash:vFlash});
-function fitSheets(){
-  const box=document.querySelector(".sheets"),tb=document.querySelector(".tb-in");let ok=false;
-  if(box){box.style.height="";document.body.classList.remove("fitv");document.documentElement.classList.remove("fitv");
+function fitSheets(root){
+  const gh=!!root;root=root||document;
+  const box=root.querySelector(".sheets"),tb=document.querySelector(".tb-in");let ok=false;
+  if(box){box.style.height="";if(!gh){document.body.classList.remove("fitv");document.documentElement.classList.remove("fitv")}
     let y=0,e=box;while(e){y+=e.offsetTop||0;e=e.offsetParent}
     const tr=tb&&tb.getBoundingClientRect(),bot=tr&&tr.width>tr.height?tr.top-12:innerHeight-16,n=box.children.length,min=n*52+(n-1)*8,max=n*84+(n-1)*8,h=bot-y;
-    if(h>=min&&!window.scrollY){box.style.height=Math.min(h,max)+"px";document.body.classList.add("fitv");document.documentElement.classList.add("fitv");ok=true}}
-  if(!ok){document.body.classList.remove("fitv");document.documentElement.classList.remove("fitv")}
+    if(h>=min&&(gh||!window.scrollY)){box.style.height=Math.min(h,max)+"px";if(!gh){document.body.classList.add("fitv");document.documentElement.classList.add("fitv")}ok=true}}
+  if(!ok&&!gh){document.body.classList.remove("fitv");document.documentElement.classList.remove("fitv")}
 }
 addEventListener("resize",()=>{try{fitSheets()}catch(_){}});
 function render(){
@@ -2085,7 +2086,7 @@ function swHtml(v){const old=view;try{view=v;return VFN()[v]()}catch(_){return n
 function mkGhost(h){
   const g=document.createElement("div");g.className="wrap swghost";g.innerHTML=h;
   g.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1;will-change:transform";
-  const el=$("#view");el.parentNode.insertBefore(g,el.nextSibling);
+  const el=$("#view");el.parentNode.insertBefore(g,el.nextSibling);try{fitSheets(g)}catch(_){}
   try{void g.offsetWidth;g.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}
   return g;
 }
