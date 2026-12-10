@@ -1709,7 +1709,7 @@ function vReader(t){
   const card=`<section class="glass card rd" id="rd-${i}"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[i])}</div></section>`;
   const nav=last?`<button class="btn cta" data-done="${t}"><span>Passa alle domande</span>${ARW}</button><div class="chips rdx"><button class="chip" data-fc="${t}">Flashcard</button><button class="chip" data-corso="${t}">${C.corsoL}</button></div>`
     :`<div class="rdn">${i>0?`<button class="btn rdb" data-rd="${i-1}" aria-label="Paragrafo precedente"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`:""}<button class="btn cta" data-rd="${i+1}"><span>Avanti</span>${ARW}</button></div>`;
-  return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio rdr"><div class="rdp"><div class="rdh"><b>Paragrafo ${i+1} di ${n}</b><span>${last?"ultimo":"ne mancano "+(n-1-i)}</span></div><div class="rdt">${dots}</div></div>${card}${nav}</div>`;
+  return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio rdr"><div class="rdp"><div class="rdh"><b>Paragrafo ${i+1} di ${n}</b></div><div class="rdt">${dots}</div></div>${card}${nav}</div>`;
 }
 function vStudio(){
   if(READER&&TOPMAP[READER])return vReader(READER);
