@@ -867,6 +867,30 @@ body.exs-open{overflow:hidden}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:95;padding:10px 18px;border-radius:99px;background:var(--grad);color:#fff;font-weight:800;font-size:14.5px;box-shadow:0 12px 26px -10px rgba(194,24,91,.6);pointer-events:none;animation:tst 2.2s ease both;white-space:nowrap}
 @keyframes tst{0%{opacity:0;transform:translate(-50%,-14px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 @media (prefers-reduced-motion:reduce){.cta::before{animation:none;opacity:0}}
+
+/* ===== versione essenziale ===== */
+.vt{display:grid;gap:12px;padding:20px}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vn>b{font-family:var(--fd);font-weight:800;font-size:64px;letter-spacing:-.05em;line-height:.95;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:4px}
+.vn>span{font-weight:700;color:var(--muted);font-size:18px}
+.vn .vfrom{font-family:var(--fd);font-weight:800;font-size:30px;color:var(--muted);opacity:.7}
+.vn .ar{font-size:26px;color:var(--muted)}
+.dlt{font-style:normal;font-weight:800;font-size:14px;padding:4px 10px;border-radius:99px;margin-left:auto}
+.dlt.up{background:var(--okbg);color:var(--ok)}
+.dlt.dn{background:var(--kobg);color:var(--ko)}
+.go .gw{font-size:13.5px;color:var(--muted);font-weight:600}
+.link.mini{justify-self:center;margin-top:2px;min-height:40px;font-size:14.5px}
+.td{grid-template-columns:auto minmax(0,1fr) auto}
+.sg .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sg h2{font-size:17px}
+.segs.tp{display:flex;gap:6px}
+.segs.tp i{flex:1;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--acc) var(--f),rgba(224,69,123,.16) var(--f))}
+.segs.tp i.ok{background:var(--ok)}
+.segs.tp i.cur{box-shadow:0 0 0 2px var(--acc)}
+.more .strat{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.vp{color:var(--acc2);font-weight:800}
+.vp.up{display:inline-block;color:var(--ok);animation:pop .45s cubic-bezier(.3,.8,.3,1)}
 </style>
 </head>
 <body>
@@ -1487,7 +1511,11 @@ function dayGoal(){const k=dkey(),g=DGOAL[CID];if(g&&g.d===k)return g.n;const re
 const realQs=t=>QS.filter(q=>q.top===t&&q.real);
 function tState(t){const rs=realQs(t),pool=rs.length?rs:topQs(t),seen=pool.filter(q=>q.id in LAST).length,ok=pool.filter(q=>LAST[q.id]===true).length,m=pool.length?ok/pool.length:0;return{n:pool.length,seen,ok,m,done:m>=.8||(seen===pool.length&&pool.length>0&&m>=.6),read:!!READ[CID+":"+t]}}
 function ready(){let a=0,b=0;TOPICS.forEach(t=>{const w=WT(t.id);a+=w*tState(t.id).m;b+=w});return b?Math.round(a/b*100):0}
-function topicOrder(){const seq=[];PLAN.forEach((p,i)=>{if(i<PLAN.length-1)p.tops.forEach(t=>{if(!seq.includes(t))seq.push(t)})});TOPICS.forEach(t=>{if(!seq.includes(t.id))seq.push(t.id)});return seq}
+function votoNow(){let pts=0;TOPICS.forEach(t=>{const rs=realQs(t.id),pool=rs.length?rs:topQs(t.id);if(!pool.length)return;const p=pool.reduce((a,q)=>a+(q.id in LAST?(LAST[q.id]?.85:.25):.25),0)/pool.length,n=SECMAP[t.sec].n/TOPICS.filter(x=>x.sec===t.sec).length;pts+=n*(p*PT_OK+(1-p)*PT_KO)});return Math.max(0,Math.min(C.vmax,Math.round(C.voto(pts)*10)/10))}
+const fv=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+let VB=store.get("vb",{}),VS=store.get("vs",{});
+function vBase(){const d=dkey();if(!VB[CID]||VB[CID].d!==d){VB[CID]={d,v:votoNow()};store.set("vb",VB)}return VB[CID].v}
+function topicOrder(){const seq=[];PLAN.forEach((p,i)=>{if(i<PLAN.length-1)p.tops.forEach(t=>{if(!seq.includes(t))seq.push(t)})});TOPICS.forEach(t=>{if(!seq.includes(t.id))seq.push(t.id)});return seq.map((t,i)=>[t,i]).sort((a,b)=>WT(b[0])-WT(a[0])||a[1]-b[1]).map(x=>x[0])}
 function nextStep(){
   const seq=topicOrder();
   for(const t of seq){const s=tState(t);if(!s.read&&s.seen===0)return{k:"sheet",t};if(!s.done)return{k:"quiz",t}}
@@ -1495,10 +1523,10 @@ function nextStep(){
   if(ne)return{k:"err",n:ne};
   const ls=HIST.find(h=>(h.c||"stat")===CID);
   if(!ls||Date.now()-ls.t>432e5)return{k:"sim"};
-  const w=TOPICS.slice().sort((a,b)=>{const f=t=>{const qs=topQs(t.id);return qs.filter(q=>LAST[q.id]===true).length/Math.max(1,qs.length)};return f(a)-f(b)})[0];
+  const w=TOPICS.slice().sort((a,b)=>WT(b.id)*(1-tState(b.id).m)-WT(a.id)*(1-tState(a.id).m))[0];
   return{k:"quiz",t:w.id,all:true}
 }
-const sheetMin=t=>Math.max(2,Math.round(SHEETS[t].reduce((a,b)=>a+b[1].join(" ").split(/\s+/).length,0)/180));
+const sheetMin=t=>Math.max(2,Math.round(SHEETS[t].reduce((a,b)=>a+b[1].join(" ").split(/\s+/).length,0)/120));
 function stepInfo(s){
   if(s.k==="sheet")return{eb:"Leggi",ti:TOPMAP[s.t].name,su:"Scheda · "+sheetMin(s.t)+" min",btn:"Inizia a leggere"};
   if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Quiz",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Inizia il quiz"}}
@@ -1511,11 +1539,11 @@ function roundIds(t,n,all){
   if(ids.length<n&&!all)ids=ids.concat(ord(qs.filter(q=>!q.real)).slice(0,n-ids.length));
   return shuffle(ids.map(q=>q.id));
 }
-function startTopicRound(t,all){startSession(roundIds(t,10,all),TOPMAP[t].name,{topic:t})}
-function runStep(s){
+function startTopicRound(t,all,n){startSession(roundIds(t,n||10,all),TOPMAP[t].name,{topic:t})}
+function runStep(s,n){
   SES=null;stopTimer();
   if(s.k==="sheet"){READER=s.t;studioTab="schede";go("studio");return}
-  if(s.k==="quiz"){startTopicRound(s.t,s.all);return}
+  if(s.k==="quiz"){startTopicRound(s.t,s.all,n);return}
   if(s.k==="err"){startSession(shuffle(Object.keys(ERR).filter(id=>BYID[id])).slice(0,15),"Ripasso errori");return}
   revFilter="all";startSim();
 }
@@ -1539,7 +1567,7 @@ let AC=null;
 function snd(k){if(SETT.snd===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime,seq=k==="ok"?[[660,0],[880,.09]]:k==="ko"?[[240,0]]:k==="done"?[[523,0],[659,.1],[784,.2],[1046,.3]]:[[784,0]];
   seq.forEach(a=>{const o=AC.createOscillator(),g=AC.createGain(),f=a[0],d=a[1];o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(k==="ko"?.05:.09,t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.2);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+.25)})}catch(_){}}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
-function countUp(el){const to=+el.dataset.to||0;if(REDM()||!to){el.textContent=to;return}const t0=performance.now(),D=900;const f=n=>{const k=Math.min(1,(n-t0)/D);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function countUp(el){const to=+el.dataset.to||0,from=+el.dataset.from||0,dec=+el.dataset.dec||0,f=v=>dec?v.toFixed(dec).replace(".",","):String(Math.round(v));if(REDM()||from===to){el.textContent=f(to);return}const t0=performance.now(),D=1000;const g=n=>{const k=Math.min(1,(n-t0)/D);el.textContent=f(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(g)};requestAnimationFrame(g)}
 const RC=2*Math.PI*42;
 function ringSVG(f,w){f=Math.max(0,Math.min(1,f));return `<svg viewBox="0 0 100 100"><defs><linearGradient id="rgp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8DB3"/><stop offset="1" stop-color="#C2185B"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(224,69,123,.16)" stroke-width="${w||9}"/><circle class="rv" cx="50" cy="50" r="42" fill="none" stroke="url(#rgp)" stroke-width="${w||9}" stroke-linecap="round" stroke-dasharray="${RC}" stroke-dashoffset="${RC*(1-f)}" style="--C:${RC}" transform="rotate(-90 50 50)"/></svg>`}
 const FLAME='<svg viewBox="0 0 24 24"><path d="M12 2c1 3.2 4.6 5.3 4.6 9.6A4.6 4.6 0 0 1 12 16.2a4.6 4.6 0 0 1-4.6-4.6c0-1.6.7-2.8 1.5-3.8.3 1.3 1 2 1.7 2.2C10.2 7.2 10.6 4.4 12 2zM12 21.5a6.8 6.8 0 0 1-6.8-6.8c0-.8.1-1.5.4-2.2.6 2.5 3.4 4 6.4 4s5.8-1.5 6.4-4c.3.7.4 1.4.4 2.2a6.8 6.8 0 0 1-6.8 6.8z"/></svg>';
@@ -1547,12 +1575,11 @@ const ARW='<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stro
 const CHK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const PLY='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const XIC='<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-function goCard(compact){
-  const st=nextStep(),si=stepInfo(st),dl=daysLeft(),sk=streak(),L=lvOf(xpTotal());
-  const cd=dl>1?dl+" giorni":dl===1?"Domani":dl===0?"Oggi la prova":"Prova conclusa";
-  return `<section class="glass hero go"><div class="pills"><span class="pl2">${cd}</span><span class="pl2 sk ${sk?"":"off"}">${FLAME}<b class="num">${sk}</b></span><span class="pl2">Liv <b class="num">${L}</b></span></div>
-  <span class="eyebrow">${si.eb}</span><h2 class="gt">${esc(si.ti)}</h2><p class="gs">${esc(si.su)}</p>
-  <button class="btn cta" data-act="step"><span>${si.btn}</span>${ARW}</button></section>`;
+function goCard(){
+  const st=nextStep(),si=stepInfo(st),isT=st.k==="sheet"||st.k==="quiz";
+  const n5=st.k==="quiz"?Math.min(5,topQs(st.t).length):0;
+  return `<section class="glass hero go"><span class="eyebrow">Adesso · ${esc(si.eb)}</span><h2 class="gt">${esc(si.ti)}</h2><p class="gs">${esc(si.su)}</p>${isT?`<p class="gw">Pesa ${esc(C.wt(TOPMAP[st.t]))}</p>`:""}
+  <button class="btn cta" data-act="step"><span>${si.btn}</span>${ARW}</button>${n5>=3?`<button class="link mini" data-act="step5">Solo ${n5} domande · ${Math.max(1,Math.round(n5*.4))} min</button>`:""}</section>`;
 }
 /* ---------- PIANO ---------- */
 const examDate=()=>{const x=EXMS.find(y=>!y.x&&courseOf(y)===CID),d=x&&exDate(x);return d||(CID==="f3"?new Date(2026,11,16):new Date(2026,10,27))};
@@ -1592,30 +1619,21 @@ function f3Extra(){
     <h3>Calcola il voto</h3>${calcHTML()}</section>`;
 }
 function vPiano(){
-  const ni=nextIdx(),st=nextStep(),T=todayN(),G=dayGoal(),rd=ready(),xp=xpTotal(),L=lvOf(xp);
-  const days=PLAN.map((p,i)=>{
-    const done=p.tasks.filter((_,k)=>PLANCHK[pk(i,k)]).length,full=done===p.tasks.length,isNext=i===ni,isExam=i===PLAN.length-1;
-    const btns=p.tops.length?p.tops.map(t=>`<button class="chip" data-sheet="${t}">Scheda</button><button class="chip" data-fc="${t}">Flashcard</button><button class="chip" data-topic="${t}">Quiz</button><button class="chip" data-corso="${t}">${C.corsoL}</button>`).join("")+`<button class="chip" data-trapt="${p.tops[0]}">Trappole</button>`
-      :isExam?`<button class="chip" data-go="formule">${C.fl}</button><button class="chip" data-act="start-sim">Simulazione</button>`
-      :`<button class="chip" data-act="start-prove">${C.proveL}</button><button class="chip" data-act="start-sim">Simulazione</button><button class="chip" data-act="start-err">Solo errori</button><button class="chip" data-studio="trappole">Trappole</button>`;
-    return `<article class="day glass ${isNext?"next":""} ${full?"full":""}">
-      <header><div><span class="eyebrow">${esc(p.d)}${isNext?' · <em>prossima</em>':""}</span><h3>${esc(p.t)}</h3></div><span class="pill num">${done}/${p.tasks.length}</span></header>
-      <div class="tasks">${p.tasks.map((x,k)=>{const key=pk(i,k);return `<label class="task ${PLANCHK[key]?"done":""}"><input type="checkbox" data-plan="${key}" ${PLANCHK[key]?"checked":""}><span>${esc(x)}</span></label>`}).join("")}</div>
-      <div class="chips">${btns}</div></article>`}).join("");
-  const path=topicOrder().map((t,k)=>{const x=tState(t),cur=(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all,pc=Math.round(x.m*100);
-    return `<button class="pth ${x.done?"dn":""} ${cur?"cur":""}" data-step="${t}" style="--sc:${COL[t]}"><span class="ps">${x.done?CHK:cur?PLY:k+1}</span><span class="pn">${esc(TOPMAP[t].name)}</span><span class="pm num">${pc}%</span><span class="bar sm"><i style="width:${pc}%;background:${COL[t]}"></i></span></button>`}).join("");
+  const T=todayN(),G=dayGoal(),sk=streak(),v=votoNow(),b0=vBase(),dv=Math.round((v-b0)*10)/10,vf=VS[CID]===undefined?v:VS[CID],dl=daysLeft();
+  VS[CID]=v;store.set("vs",VS);
+  const cd=dl>1?dl+" giorni":dl===1?"Domani":dl===0?"Oggi":"Conclusa";
+  const seq=topicOrder(),done=seq.filter(t=>tState(t).done).length,st=nextStep();
+  const segs=seq.map(t=>{const x=tState(t);return `<i class="${x.done?"ok":""} ${(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all?"cur":""}" style="--f:${Math.round(x.m*100)}%"></i>`}).join("");
   const info=impPanel();
   return `<header class="top"><div><h1>Oggi</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
+  <section class="glass card vt"><div class="vh"><span class="eyebrow">Se facessi l'esame ora</span><span class="pl2">${cd}</span></div>
+    <div class="vn"><b class="cu num" data-from="${vf}" data-to="${v}" data-dec="1">${fv(vf)}</b><span>/${C.vmax}</span>${Math.abs(dv)>=.1?`<em class="dlt ${dv>0?"up":"dn"} num">${dv>0?"+":"−"}${fv(Math.abs(dv))} oggi</em>`:""}</div>
+    <div class="bar big"><i style="width:${Math.round(v/C.vmax*100)}%"></i></div></section>
   ${goCard()}
-  <div class="duo">
-    <section class="glass card rg"><div class="rng">${ringSVG(T/G)}<b class="num ${String(T).length+String(G).length>3?"s":""}">${T}/${G}</b></div><span>Oggi</span></section>
-    <section class="glass card rg"><div class="rng">${ringSVG(rd/100)}<b class="num">${rd}%</b></div><span>Pronto</span></section>
-  </div>
-  <section class="glass lvb"><b class="num">Livello ${L}</b><div class="bar"><i style="width:${Math.round(lvFrac(xp)*100)}%"></i></div><em class="num">${xp} XP</em></section>
-  <section class="glass card path"><h2>Percorso</h2>${path}</section>
-  <details class="glass card more"><summary>Piano giorno per giorno</summary><div class="days">${days}</div></details>
-  ${C.id==="stat"?statExtra():f3Extra()}
+  <section class="glass lvb td"><b class="num">Oggi ${T}/${G}</b><div class="bar"><i style="width:${Math.min(100,Math.round(T/G*100))}%"></i></div><span class="pl2 sk ${sk?"":"off"}">${FLAME}<b class="num">${sk}</b></span></section>
+  <section class="glass card sg"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
+  <details class="glass card more"><summary>Strategia d'esame</summary>${C.id==="stat"?statExtra():f3Extra()}</details>
   ${exDelBox((EXMS.find(y=>!y.x&&courseOf(y)===CID)||{}).subj,PMOD&&EXMS.find(y=>y.id===PMOD&&!y.x))}
   </div>`;
 }
@@ -1642,7 +1660,7 @@ function vStudio(){
 
 /* ---------- SESSIONI ---------- */
 function permFor(ids){const p={};ids.forEach(id=>{const q=BYID[id],k=[...Array(q.opts.length).keys()];p[id]=(SETT.shuffle&&!q.vf)?shuffle(k):k});return p}
-function sesBase(){return{combo:0,best:0,x0:xpTotal(),lv0:lvOf(xpTotal()),r0:ready(),n0:todayN(),sk0:streak()}}
+function sesBase(){return{combo:0,best:0,x0:xpTotal(),lv0:lvOf(xpTotal()),v0:votoNow(),n0:todayN(),sk0:streak()}}
 function startSession(ids,title,meta){
   if(!ids.length)return;
   meta=meta||{};
@@ -1675,14 +1693,14 @@ function record(id,a){
 }
 function pick(d){
   const id=SES.ids[SES.i],oi=SES.perm[id][d];
-  let ok=false;
+  let ok=false,vb=votoNow();
   if(SES.fb){if(SES.ans[id]!==undefined)return;SES.ans[id]=oi;record(id,oi);ok=oi===BYID[id].ans;SES.combo=ok?SES.combo+1:0;SES.best=Math.max(SES.best,SES.combo)}
   else{if(SES.ans[id]===oi)delete SES.ans[id];else SES.ans[id]=oi}
+  const dv=votoNow()-vb;SES.vupI=ok&&dv>.04?SES.i:-1;
   render();
   if(SES.fb){
     snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);
-    if(ok){const el=document.querySelector(".opt.ok");if(el){const r=el.getBoundingClientRect();floatTxt("+10"+(SES.combo>=3?"  ×"+SES.combo:""),Math.max(8,r.right-96),r.top+r.height/2-12);burst(r.left+36,r.top+r.height/2,10)}}
-    if(SES.ids.length>=6&&SES.i+1===Math.ceil(SES.ids.length/2)&&Object.keys(SES.ans).length===SES.i+1)toast("Metà strada");
+    if(ok){const el=document.querySelector(".opt.ok");if(el){const r=el.getBoundingClientRect();if(dv>.04)floatTxt("+"+fv(dv)+(SES.combo>=3?"  ×"+SES.combo:""),Math.max(8,r.right-96),r.top+r.height/2-12);burst(r.left+36,r.top+r.height/2,10)}}
     if(ok&&SETT.auto!==false){const S=SES,i0=S.i;clearTimeout(S.at);S.at=setTimeout(()=>{if(SES!==S||S.done||S.i!==i0||S.exit||view!=="quiz")return;if(S.i<S.ids.length-1){S.i++;render();window.scrollTo(0,0)}else finish()},1300)}
     else{const v=document.querySelector(".verdict");if(v){try{v.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}}
   }
@@ -1702,15 +1720,15 @@ function finish(){
   if(SES.kind==="prac"&&SES.ids.length>=5){const k=dkey(),d=DAYS[k]||(DAYS[k]={n:0,ok:0,r:0});d.r=(d.r||0)+1;store.set("days",DAYS);touch()}
   autoPlan();
   {const tp=SES.meta&&SES.meta.topic,x1=xpTotal(),G=dayGoal();
-   r.xp=x1-SES.x0;r.lv=lvOf(x1);r.lvUp=r.lv>SES.lv0;r.xpAll=x1;r.rd0=SES.r0;r.rd1=ready();
+   r.xp=x1-SES.x0;r.lv=lvOf(x1);r.lvUp=r.lv>SES.lv0;r.xpAll=x1;r.v0=SES.v0;r.v1=votoNow();
    r.tp=tp||null;r.m0=SES.m0===null||SES.m0===undefined?null:Math.round(SES.m0*100);r.m1=tp?Math.round(tState(tp).m*100):null;
    r.mastered=!!tp&&SES.m0<.8&&tState(tp).m>=.8;r.goal=SES.n0<G&&todayN()>=G;r.streakUp=streak()>SES.sk0;r.sk=streak();r.best=SES.best;}
   SES.res=r;SES.done=true;SES.ask=null;SES.exit=false;stopTimer();clearTimeout(SES.at);
   if(SES.kind==="sim"){HIST.unshift({t:Date.now(),pts:r.pts,r:r.right,w:r.wrong,b:r.blank,c:CID});HIST=HIST.slice(0,30);store.set("hist",HIST);touch()}
   render();window.scrollTo(0,0);
-  if(r.right/Math.max(1,SES.ids.length)>=.7||r.mastered||r.lvUp){confetti(r.mastered||r.lvUp?90:55);snd("done");vib([20,40,20])}
+  if(r.right/Math.max(1,SES.ids.length)>=.7||r.mastered){confetti(r.mastered?90:55);snd("done");vib([20,40,20])}
 }
-function leave(){SES=null;stopTimer();render();window.scrollTo(0,0)}
+function leave(){SES=null;stopTimer();go("piano")}
 
 /* ---------- QUIZ home ---------- */
 function vQuiz(){
@@ -1722,7 +1740,6 @@ function vQuiz(){
   const tiles=tl.map(({t,s})=>{const pc=Math.round(s.m*100),ex=topQs(t.id).length-realQs(t.id).length;return `<button class="glass tq ${t.id===curT?"cur":""} ${s.done?"dn":""}" data-topic="${t.id}" style="--sc:${COL[t.id]}"><span class="rng">${ringSVG(s.m,11)}<b class="num">${pc}%</b></span><span class="nm">${esc(t.name)}</span><span class="meta num">${s.ok}/${s.n} del corso${ex?" · +"+ex+" extra":""}</span>${t.id===curT?'<span class="tg">Adesso</span>':s.done?'<span class="tg">Fatto</span>':""}</button>`}).join("");
   const HH=HIST.filter(h=>(h.c||"stat")===CID),hist=HH.length?`<section class="glass card"><div class="ch"><h2>Ultime simulazioni</h2></div><div class="hist">${HH.slice(0,5).map(h=>{const d=new Date(h.t);return `<div class="h"><span class="small muted">${d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})} · ${h.r} ✓ · ${h.w} ✕ · ${h.b} vuote</span><b class="num">${fmt(voto(h.pts))}<small> /${C.vmax}</small></b></div>`}).join("")}</div></section>`:"";
   return `<header class="top"><div><h1>Quiz</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">
-  ${goCard()}
   <h2 class="sh">Per argomento</h2>
   <div class="topics">${tiles}</div>
   <h2 class="sh">Altro</h2>
@@ -1782,7 +1799,7 @@ function vSession(){
     <div class="q"><div class="qa">${q.real?tagsHTML(q,true):""}${qBody(q)}</div><div class="qb"><div class="opts">${opts}</div><p class="small muted hint">Tocca di nuovo la risposta scelta per toglierla.</p>${map}</div></div>
     <div class="actions"><div class="in">${act}</div></div>${modal}${exitModal()}`;
   }
-  head=`<span class="ttl"><small>${esc(SES.title)}</small>Domanda ${SES.i+1} di ${total}</span>`;
+  head=`<span class="ttl"><small>${esc(SES.title)} · voto <b class="vp ${SES.vupI===SES.i?"up":""} num">${fv(votoNow())}</b></small>Domanda ${SES.i+1} di ${total}</span>`;
   if(SES.fb)act=a===undefined?`<button class="btn line narrow" data-act="skip">Salta</button><button class="btn" disabled>Scegli una risposta</button>`:`<button class="btn" data-act="${isLast?"finish":"next"}">${isLast?"Vedi il risultato":"Avanti"}</button>`;
   else act=`<button class="btn line narrow" data-act="prev" ${SES.i===0?"disabled":""}>Indietro</button><button class="btn" data-act="${isLast?"finish":"next"}">${isLast?"Consegna":"Avanti"}</button>`;
   return `<div class="sbar"><div class="tbar"><button class="link" data-act="ask-exit">Esci</button>${head}<span class="clk">${SES.combo>=2?`<b class="cmb">×${SES.combo}</b>`:""}</span></div>${total<=30?`<div class="segs pg" style="--sc:var(--acc)">${SES.ids.map((x,k)=>{const v=SES.ans[x],c=v===undefined?(k===SES.i?"cur":""):v===BYID[x].ans?"ok":"ko";return `<i class="${c}"></i>`}).join("")}</div>`:`<div class="bar"><i style="width:${(SES.i+(reveal?1:0))/total*100}%"></i></div>`}</div>
@@ -1806,11 +1823,11 @@ function vResult(){
     <div class="rs">${md(q.stem)}</div>${q.tab?qBody(q).replace(/^<h2[\s\S]*?<\/h2>/,""):""}
     ${st==="ko"?`<div class="ya">Hai risposto: ${md(q.opts[a])}</div>`:""}<div class="ca">Corretta: ${md(q.opts[q.ans])}</div>
     <div class="why"><b>Perché</b><span>${md(q.note)}</span></div></article>`}).join("")||`<p class="muted">Nessuna domanda qui.</p>`;
-  const rw=r.xp!==undefined?(()=>{const bd=[];if(r.lvUp)bd.push("Livello "+r.lv);if(r.mastered)bd.push("Argomento padroneggiato");if(r.goal)bd.push("Obiettivo di oggi raggiunto");if(r.streakUp&&r.sk>1)bd.push("Serie di "+r.sk+" giorni");if(r.best>=3)bd.push("Combo ×"+r.best);
-    return `<section class="glass card rew"><div class="xpl"><span class="big2">+<b class="cu num" data-to="${r.xp}">0</b></span><span>XP</span></div>${bd.length?`<div class="bdg">${bd.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
-    <div class="lvb2"><b class="num">Livello ${r.lv}</b><div class="bar"><i style="width:${Math.round(lvFrac(r.xpAll)*100)}%"></i></div></div>
+  const rw=r.xp!==undefined?(()=>{const bd=[];if(r.mastered)bd.push("Argomento padroneggiato");if(r.goal)bd.push("Obiettivo di oggi raggiunto");if(r.streakUp&&r.sk>1)bd.push("Serie di "+r.sk+" giorni");if(r.best>=3)bd.push("Combo ×"+r.best);if(r.lvUp)bd.push("Livello "+r.lv);
+    const d=Math.round((r.v1-r.v0)*10)/10;
+    return `<section class="glass card rew"><span class="eyebrow">Se facessi l'esame ora</span><div class="vn"><span class="vfrom num">${fv(r.v0)}</span><span class="ar">→</span><b class="cu num" data-from="${r.v0}" data-to="${r.v1}" data-dec="1">${fv(r.v0)}</b><span>/${C.vmax}</span>${d>=.1?`<em class="dlt up num">+${fv(d)}</em>`:""}</div>${bd.length?`<div class="bdg">${bd.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
     ${r.tp&&r.m0!==null?`<div class="dl"><span>${esc(TOPMAP[r.tp].short)}</span><b class="num">${r.m0}% → ${r.m1}%</b></div>`:""}
-    <div class="dl"><span>Pronto per l'esame</span><b class="num">${r.rd0}% → ${r.rd1}%</b></div></section>`})():"";
+    <div class="dl"><span>Punti esperienza</span><b class="num">+${r.xp} XP</b></div></section>`})():"";
   const ns=nextStep(),nsi=stepInfo(ns),nxt=!sim?`<button class="btn cta" data-act="step"><span>Continua · ${esc(nsi.eb)} ${esc(nsi.ti)}</span>${ARW}</button>`:"";
   return `<header class="top"><div><h1>Risultato</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="cols2"><div class="stack">
   ${rw}${nxt}
@@ -2334,6 +2351,7 @@ document.addEventListener("click",e=>{
   switch(D.act){
     case "exmenu":exOpen();break;
     case "step":runStep(nextStep());break;
+    case "step5":runStep(nextStep(),5);break;
     case "reader-close":READER=null;render();window.scrollTo(0,0);break;
     case "exs-close":exClose(false);break;
     case "theme-set":if((D.v==="dark")!==isDark())setTheme(D.v);break;
@@ -2353,7 +2371,7 @@ document.addEventListener("click",e=>{
     case "ask-sec":SES.ask="sec";render();break;
     case "cancel-ask":SES.ask=null;render();break;
     case "confirm-sec":closeSection();break;
-    case "ask-exit":SES.exit=true;render();break;
+    case "ask-exit":if(SES.kind==="prac"&&SES.fb&&!SES.done){leave();break}SES.exit=true;render();break;
     case "cancel-exit":SES.exit=false;render();break;
     case "confirm-exit":leave();break;
     case "leave":leave();break;
