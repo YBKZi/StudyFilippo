@@ -903,6 +903,7 @@ body.exs-open{overflow:hidden}
 .td .pf{color:var(--acc2);font-weight:800}
 .mq{display:grid;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.34);border:1px dashed rgba(184,23,79,.22)}
 [data-theme=dark] .mq{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
+.mq .mqn{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .mq .stem{font-size:14.5px;font-weight:600;line-height:1.4;color:var(--ink2)}
 .mq .opts{gap:6px}
 .mq .opt{min-height:40px;padding:7px 10px;font-size:14px;grid-template-columns:24px minmax(0,1fr) 14px;gap:9px;border-radius:12px;box-shadow:none;background:rgba(255,255,255,.5);border-width:1px}
@@ -1621,16 +1622,16 @@ function blockQs(t){
   cand.forEach(c=>{if(c[0]<1.2||out[c[1]].length>=5||used.has(c[2]))return;out[c[1]].push(c[2]);used.add(c[2])});
   return BQC[key]=out;
 }
-function mqHTML(id){
+function mqHTML(id,lbl){
   const q=BYID[id],S=RDQ.st[id]||(RDQ.st[id]={perm:permFor([id])[id]}),a=S.a;
   const opts=S.perm.map((oi,d)=>{let cls="opt",mk="";if(a!==undefined){if(oi===q.ans){cls+=" ok";mk="✓"}else if(oi===a){cls+=" ko";mk="✕"}else cls+=" dim"}
     return `<button class="${cls}" data-qa="${id}|${d}" ${a!==undefined?"disabled":""}><span class="lt">${q.vf?q.opts[oi][0]:LET[d]}</span><span class="tx">${md(q.opts[oi])}</span><span class="mk" aria-hidden="true">${mk}</span></button>`}).join("");
   const why=a!==undefined&&a!==q.ans?`<div class="why"><b>Perché</b><span>${md(q.note)}</span></div>`:"";
-  return `<div class="mq" id="mq-${id}"><h3 class="stem">${md(q.stem)}</h3><div class="opts">${opts}</div>${why}</div>`;
+  return `<div class="mq" id="mq-${id}">${lbl?`<span class="mqn">${lbl}</span>`:""}<h3 class="stem">${md(q.stem)}</h3><div class="opts">${opts}</div>${why}</div>`;
 }
 function mqsHTML(list){
   if(!list||!list.length)return"";let h="";
-  for(const id of list){h+=mqHTML(id);if(RDQ.st[id].a===undefined)break}
+  for(let k=0;k<list.length;k++){const id=list[k];h+=mqHTML(id,list.length>1?"Domanda "+(k+1)+" di "+list.length:"");if(RDQ.st[id].a===undefined)break}
   return `<div class="mqs" data-ids="${list.join(",")}">${h}</div>`;
 }
 function startReadRound(t){
