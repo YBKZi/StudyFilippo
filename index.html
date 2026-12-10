@@ -1395,7 +1395,7 @@ let NAV0=null;try{NAV0=JSON.parse(sessionStorage.getItem("sf.nav")||"null")}catc
 let view=NAV0&&["piano","studio","flash"].includes(NAV0.v)?NAV0.v:"piano";
 try{history.replaceState(null,"","#"+view)}catch(_){}
 let SES=null,tmr=null,revFilter="all",studioTab=NAV0&&NAV0.s==="quiz"?"quiz":"schede",openSheet=null,calc={g:4,w:1};
-function saveNav(){try{if(SES&&!SES.done)return;sessionStorage.setItem("sf.nav",JSON.stringify({v:view,s:studioTab,y:Math.round(window.scrollY||0)}))}catch(_){}}
+function saveNav(){try{const live=SES&&!SES.done&&view==="quiz";sessionStorage.setItem("sf.nav",JSON.stringify({v:view,s:studioTab,y:Math.round(window.scrollY||0),cid:CID,ses:live?Object.assign({},SES,{at:0}):null}))}catch(_){}}
 window.addEventListener("pagehide",saveNav);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNav()});
 let FCS={top:"all",only:false,idx:0,flip:false,deck:null};
 
@@ -1409,6 +1409,7 @@ const ICON={
 };
 const TABN={esami:"Esami",piano:"Oggi",studio:"Studio",quiz:"Quiz",flash:"Flash",formule:"Formule"};
 setCourse(defCourse(),true);
+try{if(NAV0&&NAV0.ses&&NAV0.cid===CID&&Array.isArray(NAV0.ses.ids)&&NAV0.ses.ids.length&&NAV0.ses.ids.every(id=>BYID[id])&&NAV0.ses.i<NAV0.ses.ids.length){SES=NAV0.ses;view="quiz";if(SES.kind==="sim")startTimer()}}catch(_){SES=null}
 
 const VORD=["esami","piano","studio","quiz","flash","formule"];
 const PAR=.28;let HI=null,HIRAF=0;
