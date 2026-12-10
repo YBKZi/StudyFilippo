@@ -1551,10 +1551,10 @@ function nextStep(){
 }
 const sheetMin=t=>Math.max(2,Math.round(SHEETS[t].reduce((a,b)=>a+b[1].join(" ").split(/\s+/).length,0)/120));
 function stepInfo(s){
-  if(s.k==="sheet")return{eb:"Leggi",ti:TOPMAP[s.t].name,su:"Scheda · "+sheetMin(s.t)+" min",btn:"Leggi un po'"};
-  if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Domande",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Fai qualche domanda"}}
+  if(s.k==="sheet")return{eb:"Leggi",ti:TOPMAP[s.t].name,su:"Scheda · "+sheetMin(s.t)+" min",btn:"Apri la scheda"};
+  if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Domande",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Vai alle domande"}}
   if(s.k==="err")return{eb:"Ripasso",ti:"I tuoi errori",su:Math.min(15,s.n)+" domande",btn:"Rivedi gli errori"};
-  return{eb:"Prova",ti:"Simulazione d'esame",su:SIM_N+" domande",btn:"Prova la simulazione"};
+  return{eb:"Prova",ti:"Simulazione d'esame",su:SIM_N+" domande",btn:"Vai alla simulazione"};
 }
 function roundIds(t,n,all){
   const qs=topQs(t),rk=q=>rank(q)-(all&&q.real?.3:0),ord=a=>a.map(q=>[rk(q),q]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -1808,7 +1808,7 @@ function quizInner(){
     <h2>Simulazione</h2>
     ${C.flow}
     <div class="seg dark" role="group" aria-label="Da dove pescare le domande"><button data-pool="corso" aria-pressed="${SETT.pool!=="tutte"}">${C.srcL}</button><button data-pool="tutte" aria-pressed="${SETT.pool==="tutte"}">Tutte le ${QS.filter(q=>!q.vf).length}</button></div>
-    <button class="btn white" data-act="start-sim">Prova la simulazione</button>
+    <button class="btn white" data-act="start-sim">Vai alla simulazione</button>
   </section>
   <section class="glass card qsum">
     <div class="ch"><h2>Le tue domande</h2>${T.pct===null?"":`<span class="small muted num">${T.pct}% giuste</span>`}</div>
