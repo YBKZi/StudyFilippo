@@ -1401,13 +1401,13 @@ let FCS={top:"all",only:false,idx:0,flip:false,deck:null};
 
 const ICON={
  esami:'<svg viewBox="0 0 24 24"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.2"/></svg>',
- piano:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+ piano:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="9" rx="2.2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="2.2"/><rect x="13" y="11" width="7.5" height="9.5" rx="2.2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2.2"/></svg>',
  studio:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
  quiz:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.4"/></svg>',
  flash:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 7V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-1"/></svg>',
  formule:'<svg viewBox="0 0 24 24"><path d="M18 5H6.5l6.5 7-6.5 7H18"/></svg>',
 };
-const TABN={esami:"Esami",piano:"Oggi",studio:"Studio",quiz:"Quiz",flash:"Flash",formule:"Formule"};
+const TABN={esami:"Esami",piano:"Panoramica",studio:"Studio",quiz:"Quiz",flash:"Flash",formule:"Formule"};
 setCourse(defCourse(),true);
 try{if(NAV0&&NAV0.ses&&NAV0.cid===CID&&Array.isArray(NAV0.ses.ids)&&NAV0.ses.ids.length&&NAV0.ses.ids.every(id=>BYID[id])&&NAV0.ses.i<NAV0.ses.ids.length){SES=NAV0.ses;view="quiz";if(SES.kind==="sim")startTimer()}}catch(_){SES=null}
 
@@ -1677,7 +1677,7 @@ function vPiano(){
   const seq=topicOrder(),done=seq.filter(t=>tState(t).done).length,st=nextStep();
   const segs=seq.map(t=>{const x=tState(t);return `<i class="${x.done?"ok":""} ${(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all?"cur":""}" style="--f:${Math.round(x.m*100)}%"></i>`}).join("");
   const info=impPanel();
-  return `<header class="top"><div><h1>Oggi</h1></div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
+  return `<header class="top"><div><h1>Panoramica</h1></div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
   ${goCard()}
   <section class="glass lvb td"><b class="num">${nf}/${QS.length} domande</b><div class="bar"><i style="width:${pf}%"></i></div><b class="num pf">${pf}%</b></section>
