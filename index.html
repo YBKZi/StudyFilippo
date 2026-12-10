@@ -227,7 +227,7 @@ body.swiping #view,body.swiping .swghost{will-change:transform}body.swiping #vie
 .seg button[aria-pressed=true]{background:#fff;color:var(--acc2);box-shadow:0 4px 14px -4px rgba(184,23,79,.25)}
 
 /* schede */
-.sheetb{display:flex;align-items:center;gap:6px;width:100%;padding:18px;min-height:68px;border-radius:24px;text-align:left;font:inherit;color:inherit;transition:transform .12s}.sheetb:active{transform:scale(.99)}.sheets{display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}.sheets .sheetb{min-height:52px;padding-top:6px;padding-bottom:6px}body.fitv #view,body.fitv .wrap{padding-bottom:0}
+.sheetb{display:flex;align-items:center;gap:6px;width:100%;padding:18px;min-height:68px;border-radius:24px;text-align:left;font:inherit;color:inherit;transition:transform .12s}.sheetb:active{transform:scale(.99)}.sheets{display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}.sheets .sheetb{min-height:68px;padding-top:6px;padding-bottom:6px}body.fitv #view,body.fitv .wrap{padding-bottom:0}
 .studio>.sheets{grid-column:1/-1}
 .sheetb.ok{background:var(--okbg);border-color:rgba(15,138,96,.35)}.sheetb.ok .nm,.sheetb.ok .nm small{color:var(--ok)}.sheetb.ok .chev{stroke:var(--ok)}
 .sheetb .nm{flex:1;font-weight:700;font-size:17.5px;line-height:1.25}.sheetb .nm small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
@@ -1353,7 +1353,7 @@ function fitSheets(root){
   const box=root.querySelector(".sheets"),tb=document.querySelector(".tb-in");let ok=false;
   if(box){box.style.height="";if(!gh){document.body.classList.remove("fitv");document.documentElement.classList.remove("fitv")}
     let y=0,e=box;while(e){y+=e.offsetTop||0;e=e.offsetParent}
-    const tr=tb&&tb.getBoundingClientRect(),bot=tr&&tr.width>tr.height?tr.top-12:innerHeight-16,n=box.children.length,min=n*52+(n-1)*8,max=n*84+(n-1)*8,h=bot-y;
+    const tr=tb&&tb.getBoundingClientRect(),bot=tr&&tr.width>tr.height?tr.top-12:innerHeight-16,n=box.children.length,min=n*68+(n-1)*8,max=n*84+(n-1)*8,h=bot-y;
     if(h>=min&&(gh||!window.scrollY)){box.style.height=Math.min(h,max)+"px";if(!gh){document.body.classList.add("fitv");document.documentElement.classList.add("fitv")}ok=true}}
   if(!ok&&!gh){document.body.classList.remove("fitv");document.documentElement.classList.remove("fitv")}
 }
