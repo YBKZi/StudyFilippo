@@ -894,6 +894,11 @@ body.exs-open{overflow:hidden}
 .vn .cdp{margin-left:auto;font-size:13.5px;color:var(--acc2);font-weight:700}
 .vt .vn .dlt{margin-left:0}
 .td .pf{color:var(--acc2);font-weight:800}
+.mq{display:grid;gap:10px;padding:14px;border-radius:22px;border-left:4px solid var(--acc)}
+.mq .stem{font-size:17px;font-weight:700;line-height:1.4}
+.mq .opts{gap:8px}
+.mq .opt{min-height:50px;padding:10px 12px;font-size:15px;grid-template-columns:30px minmax(0,1fr) 16px;gap:10px;border-radius:16px}
+.mq .opt .lt{width:30px;height:30px;border-radius:10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1545,7 +1550,7 @@ function roundIds(t,n,all){
 function startTopicRound(t,all,n){startSession(roundIds(t,n||10,all),TOPMAP[t].name,{topic:t})}
 function runStep(s,n){
   SES=null;stopTimer();
-  if(s.k==="sheet"){READER=s.t;studioTab="schede";go("studio");return}
+  if(s.k==="sheet"){READER=s.t;RDQ={t:s.t,st:{}};studioTab="schede";go("studio");return}
   if(s.k==="quiz"){startTopicRound(s.t,s.all,n);return}
   if(s.k==="err"){startSession(shuffle(Object.keys(ERR).filter(id=>BYID[id])).slice(0,15),"Ripasso errori");return}
   revFilter="all";startSim();
@@ -1583,6 +1588,36 @@ function goCard(){
   const n5=st.k==="quiz"?Math.min(5,topQs(st.t).length):0;
   return `<section class="glass hero go"><span class="eyebrow">Adesso · ${esc(si.eb)}</span><h2 class="gt">${esc(si.ti)}</h2><p class="gs">${esc(si.su)}</p>${isT?`<p class="gw">Pesa ${esc(C.wt(TOPMAP[st.t]))}</p>`:""}
   <button class="btn cta" data-act="step"><span>${si.btn}</span>${ARW}</button>${n5>=3?`<button class="link mini" data-act="step5">Solo ${n5} domande · ${Math.max(1,Math.round(n5*.4))} min</button>`:""}</section>`;
+}
+/* domanda lampo dopo ogni paragrafo della scheda */
+let RDQ={t:null,st:{}};
+const NORM=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const STOPW=new Set("della delle dello degli dall dalla alla alle allo nell nella nelle sono essere come quale quali questo questa quando anche piu pero solo ogni sulla sulle suoi loro altre altri altro tutti tutte molto cosi dopo prima quindi mentre invece cioe".split(" "));
+const tk=t=>(NORM(t).match(/[a-z0-9]{4,}/g)||[]).filter(w=>!STOPW.has(w));
+const BQC={};
+function blockQs(t){
+  const key=CID+":"+t;if(BQC[key])return BQC[key];
+  const blocks=SHEETS[t],bt=blocks.map(b=>new Set(tk(b[0]+" "+b[1].join(" ")))),df={};
+  bt.forEach(x=>x.forEach(w=>{df[w]=(df[w]||0)+1}));
+  const idf=w=>Math.log(1+bt.length/(df[w]||.5)),qs=topQs(t).filter(q=>!q.tab),cand=[];
+  blocks.forEach((_,bi)=>qs.forEach(q=>{const qt=new Set(tk(q.stem+" "+q.opts[q.ans]+" "+(q.note||"")));let sc=0;qt.forEach(w=>{if(bt[bi].has(w))sc+=idf(w)});cand.push([sc/(1+.15*qt.size)*(q.real?1.25:1),bi,q.id])}));
+  cand.sort((a,b)=>b[0]-a[0]);
+  const out=blocks.map(()=>null),used=new Set();
+  cand.forEach(c=>{if(c[0]<1.2||out[c[1]]||used.has(c[2]))return;out[c[1]]=c[2];used.add(c[2])});
+  return BQC[key]=out;
+}
+function mqHTML(id){
+  const q=BYID[id],S=RDQ.st[id]||(RDQ.st[id]={perm:permFor([id])[id]}),a=S.a;
+  const opts=S.perm.map((oi,d)=>{let cls="opt",mk="";if(a!==undefined){if(oi===q.ans){cls+=" ok";mk="✓"}else if(oi===a){cls+=" ko";mk="✕"}else cls+=" dim"}
+    return `<button class="${cls}" data-qa="${id}|${d}" ${a!==undefined?"disabled":""}><span class="lt">${q.vf?q.opts[oi][0]:LET[d]}</span><span class="tx">${md(q.opts[oi])}</span><span class="mk" aria-hidden="true">${mk}</span></button>`}).join("");
+  const why=a!==undefined&&a!==q.ans?`<div class="why"><b>Perché</b><span>${md(q.note)}</span></div>`:"";
+  return `<section class="glass mq" id="mq-${id}"><h3 class="stem">${md(q.stem)}</h3><div class="opts">${opts}</div>${why}</section>`;
+}
+function startReadRound(t){
+  const asked=RDQ.t===t?Object.keys(RDQ.st).filter(k=>RDQ.st[k].a!==undefined&&BYID[k]):[];
+  if(!asked.length){startTopicRound(t);return}
+  const nNew=Math.max(4,Math.min(8,14-asked.length)),fill=roundIds(t,asked.length+nNew,false).filter(id=>!asked.includes(id)).slice(0,nNew);
+  startSession(shuffle(asked.concat(fill)),TOPMAP[t].name,{topic:t});
 }
 /* ---------- PIANO ---------- */
 const examDate=()=>{const x=EXMS.find(y=>!y.x&&courseOf(y)===CID),d=x&&exDate(x);return d||(CID==="f3"?new Date(2026,11,16):new Date(2026,10,27))};
@@ -1639,7 +1674,8 @@ function vPiano(){
 
 /* ---------- STUDIO ---------- */
 function vReader(t){
-  const T=TOPMAP[t],blocks=SHEETS[t].map(b=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>`).join("");
+  if(RDQ.t!==t)RDQ={t,st:{}};
+  const T=TOPMAP[t],bq=blockQs(t),blocks=SHEETS[t].map((b,bi)=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>${bq[bi]?mqHTML(bq[bi]):""}`).join("");
   return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio">${blocks}<button class="btn cta" data-done="${t}"><span>Fatto, vai al quiz</span>${ARW}</button></div>`;
 }
 function vStudio(){
@@ -2300,7 +2336,7 @@ document.addEventListener("mouseup",lpEnd);
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".exr[data-mid]"))e.preventDefault()});
 document.addEventListener("click",e=>{if(Date.now()-DRAGGED<450){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-go],[data-act],[data-topic],[data-sheet],[data-fc],[data-set],[data-calc],[data-rev],[data-ftop],[data-trap],[data-trapt],[data-studio],[data-src],[data-corso],[data-pool],[data-nu],[data-ord],[data-exf],[data-step],[data-done]");
+  const t=e.target.closest("[data-go],[data-act],[data-topic],[data-sheet],[data-fc],[data-set],[data-calc],[data-rev],[data-ftop],[data-trap],[data-trapt],[data-studio],[data-src],[data-corso],[data-pool],[data-nu],[data-ord],[data-exf],[data-step],[data-done],[data-qa]");
   if(!t)return;
   const D=t.dataset;
   if(D.lock)return;
@@ -2336,8 +2372,13 @@ document.addEventListener("click",e=>{
   if(D.corso){startSession(fl(corsoTop(D.corso)).map(q=>q.id),C.corsoL+" · "+TOPMAP[D.corso].short);return}
   if(D.pool){SETT.pool=D.pool;store.set("sett",SETT);const g=t.parentElement;if(g)g.querySelectorAll("[data-pool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pool===D.pool||(D.pool!=="tutte"&&b.dataset.pool==="corso"))));return}
   if(D.topic){SES=null;startTopicRound(D.topic);return}
+  if(D.qa){const p=D.qa.split("|"),id=p[0],S=RDQ.st[id];if(!S||S.a!==undefined||!BYID[id])return;
+    const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow();S.a=oi;record(id,oi);const ok=oi===q.ans,el=document.getElementById("mq-"+id);if(el)el.outerHTML=mqHTML(id);
+    snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);
+    if(ok){const o=document.querySelector("#mq-"+id+" .opt.ok");if(o){const r=o.getBoundingClientRect(),dv=votoNow()-vb;if(dv>.04)floatTxt("+"+fv(dv),Math.max(8,r.right-90),r.top+r.height/2-12);burst(r.left+30,r.top+r.height/2,10)}}
+    return}
   if(D.step){const x=tState(D.step);runStep(!x.read&&x.seen===0?{k:"sheet",t:D.step}:{k:"quiz",t:D.step});return}
-  if(D.done){if(!READ[CID+":"+D.done]){READ[CID+":"+D.done]=true;store.set("read",READ);touch();toast("+30 XP");snd("ok")}READER=null;autoPlan();SES=null;startTopicRound(D.done);return}
+  if(D.done){if(!READ[CID+":"+D.done]){READ[CID+":"+D.done]=true;store.set("read",READ);touch();toast("+30 XP");snd("ok")}READER=null;autoPlan();SES=null;startReadRound(D.done);return}
   if(D.sheet){openSheet=D.sheet;studioTab="schede";go("studio");const el=document.getElementById("sheet-"+D.sheet);if(el)el.scrollIntoView({block:"start"});return}
   if(D.fc){FCS={top:D.fc,only:false,idx:0,flip:false,deck:null};go("flash");return}
   if(D.studio){studioTab=D.studio;if(view!=="studio")go("studio");else render();return}
