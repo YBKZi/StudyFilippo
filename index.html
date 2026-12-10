@@ -2289,12 +2289,12 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view){view=v;render()}});
 initSync();
 try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!(SES&&!SES.done)&&!window.__swr){window.__swr=1;saveNav();location.reload()}});navigator.serviceWorker.register("sw.js").catch(()=>{})})}catch(e){}
-/* avviso di apertura: una notifica ntfy a chi segue il canale, al massimo ogni 20 minuti */
+/* avviso di apertura: il server manda una notifica solo ai dispositivi registrati (non a questo), al massimo ogni 20 minuti */
 function sfPing(){try{
   if(location.hostname!=="ybkzi.github.io")return;
   const n=Date.now();if(n-(+localStorage.getItem("sf.ping")||0)<1200000)return;
   localStorage.setItem("sf.ping",String(n));
-  fetch("https://ntfy.sh/sf-d383691411a040c33df9/publish?title="+encodeURIComponent("Filippo è online")+"&message="+encodeURIComponent("Ha aperto l'app")+"&tags=books",{mode:"no-cors",keepalive:true}).catch(()=>{});
+  fetch("https://fxzdmjixwiekdiivpmgj.supabase.co/functions/v1/push",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"a":"ping"}',keepalive:true}).catch(()=>{});
 }catch(_){}}
 sfPing();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sfPing()});
 })();

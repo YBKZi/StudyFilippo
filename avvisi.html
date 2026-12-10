@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Avvisi</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1A0B14;color:#fff;font:600 17px system-ui,sans-serif;text-align:center;padding:24px}button{font:800 18px system-ui;padding:16px 28px;border:0;border-radius:16px;background:linear-gradient(135deg,#ff5fa2,#ff2d87);color:#fff}#m{min-height:1.4em;opacity:.85}</style></head>
+<body><button id="b">Attiva avvisi</button><div id="m"></div>
+<script>
+const U="https://fxzdmjixwiekdiivpmgj.supabase.co/functions/v1/push",m=document.getElementById("m");
+const code=(/[#&]c=([^&]+)/.exec(location.hash)||[])[1]||"";
+const post=b=>fetch(U,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json().catch(()=>({})));
+document.getElementById("b").onclick=async()=>{try{
+  m.textContent="…";
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){m.textContent="Browser non compatibile";return}
+  if(await Notification.requestPermission()!=="granted"){m.textContent="Permesso negato";return}
+  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+  const k=(await post({a:"key"})).key;
+  const b64=k.replace(/-/g,"+").replace(/_/g,"/"),raw=atob(b64+"=".repeat((4-b64.length%4)%4)),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const r=await post({a:"reg",code,sub:sub.toJSON()});
+  if(!r.ok){m.textContent="Codice non valido";return}
+  const t=await post({a:"test",code});
+  m.textContent=t.ok?"Attivo. Dovrebbe arrivare una notifica di prova.":"Registrato, ma la prova non è partita";
+}catch(e){m.textContent="Errore: "+(e&&e.message||e)}};
+</script></body></html>
