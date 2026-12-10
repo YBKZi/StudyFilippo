@@ -232,7 +232,7 @@ body.swiping #view,body.swiping .swghost{will-change:transform}body.swiping #vie
 .rdp{display:grid;gap:8px}.rdh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--muted)}.rdh b{color:var(--acc2);font-size:14px}
 .rdt{display:flex;gap:2px;align-items:center}.rdd{flex:1;min-width:0;height:22px;position:relative;background:none;border:0;padding:0}.rdd::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:6px;border-radius:99px;background:rgba(184,23,79,.16);transition:background .25s}.rdd.c::before{background:var(--grad);box-shadow:0 0 0 3px rgba(236,64,122,.2)}.rdd.d::before{background:var(--ok)}.rdd.c.d::before{background:var(--ok);box-shadow:0 0 0 3px rgba(47,158,104,.22)}
 .rdn{display:flex;gap:10px}.rdn .cta{flex:1}
-.rdx{justify-content:center}.rdr .rd{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}.rdr .rd.rf{animation-name:rdf}.rdr .rd.rb{animation-name:rdbk}.rdn .cta:not(.rdy)::before{display:none}
+.rdnav{display:grid;gap:10px}.rdnav:empty{display:none}.rdr .rd{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}.rdr .rd.rf{animation-name:rdf}.rdr .rd.rb{animation-name:rdbk}.rdn .cta:not(.rdy)::before{display:none}
 @keyframes rdf{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}@keyframes rdbk{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
 .chev{width:22px;height:22px;stroke:var(--acc2);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s;flex:none}
 .blk h3{font-size:16px;font-weight:800;color:var(--acc2);margin-bottom:8px;letter-spacing:-.005em}
@@ -1527,15 +1527,22 @@ function vPiano(){
 
 /* ---------- STUDIO ---------- */
 const rdDone=(t,k)=>{const l=blockQs(t)[k]||[];return l.length?l.every(id=>RDA[id]!==undefined):!!RDV[CID+":"+t+":"+k]};
-const rdStart=t=>{const n=SHEETS[t].length;for(let k=0;k<n;k++)if(!rdDone(t,k))return k;return 0};
-function rdPaint(){const t=READER;if(!t)return;document.querySelectorAll(".rdd").forEach((d,k)=>d.classList.toggle("d",rdDone(t,k)));const nx=document.querySelector(".rdn .cta");if(nx)nx.classList.toggle("rdy",rdDone(t,RDI))}
+const rdOpen=t=>{const n=SHEETS[t].length;for(let k=0;k<n;k++)if(!rdDone(t,k))return k;return -1};
+const rdStart=t=>Math.max(0,rdOpen(t));
+function rdNav(t,i){
+  const n=SHEETS[t].length,last=i===n-1,o=rdOpen(t),all=o<0;
+  const nx=g=>`<div class="rdn"><button class="btn cta ${rdDone(t,i)&&!all?"rdy":""}" data-rd="${g}"><span>Avanti</span>${ARW}</button></div>`;
+  if(all)return `<button class="btn cta" data-done="${t}"><span>Quiz sull'argomento</span>${ARW}</button>`+(last?"":nx(i+1));
+  const g=last?o:i+1;
+  return g===i?"":nx(g);
+}
+function rdPaint(){const t=READER;if(!t)return;document.querySelectorAll(".rdd").forEach((d,k)=>d.classList.toggle("d",rdDone(t,k)));const nv=document.querySelector(".rdnav");if(nv)nv.innerHTML=rdNav(t,RDI)}
 function vReader(t){
   const T=TOPMAP[t],bs=SHEETS[t],n=bs.length,i=Math.max(0,Math.min(RDI,n-1)),b=bs[i],bq=blockQs(t),last=i===n-1;
   const vk=CID+":"+t+":"+i;if(!(bq[i]||[]).length&&!RDV[vk]){RDV[vk]=1;store.set("rdv",RDV);touch()}const dir=RDDIR;RDDIR=0;
   const dots=bs.map((_,k)=>`<button class="rdd ${rdDone(t,k)?"d":""} ${k===i?"c":""}" data-rd="${k}" aria-label="Paragrafo ${k+1}"></button>`).join("");
   const card=`<section class="glass card rd ${dir>0?"rf":dir<0?"rb":""}" id="rd-${i}"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[i])}</div></section>`;
-  const nav=last?`<button class="btn cta" data-done="${t}"><span>Passa alle domande</span>${ARW}</button><div class="chips rdx"><button class="chip" data-fc="${t}">Flashcard</button><button class="chip" data-corso="${t}">${C.corsoL}</button></div>`
-    :`<div class="rdn"><button class="btn cta ${rdDone(t,i)?"rdy":""}" data-rd="${i+1}"><span>Avanti</span>${ARW}</button></div>`;
+  const nav=`<div class="rdnav">${rdNav(t,i)}</div>`;
   return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio rdr"><div class="rdp"><div class="rdh"><b>Paragrafo ${i+1} di ${n}</b></div><div class="rdt">${dots}</div></div>${card}${nav}</div>`;
 }
 function vStudio(){
