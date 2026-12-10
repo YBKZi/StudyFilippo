@@ -1706,7 +1706,7 @@ function vStudio(){
   if(studioTab==="schede"){
     body=TOPICS.map(t=>{
       const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[bi])}</div>`).join("");
-      return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+      return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande · ${sheetMin(t.id)+Math.round(topQs(t.id).length*.4)} min</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Fatto, vai al quiz</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
   }else if(studioTab==="quiz"){
     return `<header class="top"><div><h1>Studio</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${seg}${quizInner()}</div>`;
