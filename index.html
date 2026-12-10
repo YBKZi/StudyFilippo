@@ -2460,7 +2460,7 @@ document.addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view){view=v;render()}});
 initSync();
-try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}
+try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!(SES&&!SES.done)&&!window.__swr){window.__swr=1;saveNav();location.reload()}});navigator.serviceWorker.register("sw.js").catch(()=>{})})}catch(e){}
 })();
 
 </script>
