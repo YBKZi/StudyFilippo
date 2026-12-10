@@ -1551,10 +1551,10 @@ function nextStep(){
 }
 const sheetMin=t=>Math.max(2,Math.round(SHEETS[t].reduce((a,b)=>a+b[1].join(" ").split(/\s+/).length,0)/120));
 function stepInfo(s){
-  if(s.k==="sheet")return{eb:"Leggi",ti:TOPMAP[s.t].name,su:"Scheda · "+sheetMin(s.t)+" min",btn:"Inizia a leggere"};
-  if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Domande",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Inizia il quiz"}}
-  if(s.k==="err")return{eb:"Ripasso",ti:"I tuoi errori",su:Math.min(15,s.n)+" domande",btn:"Ripassa"};
-  return{eb:"Prova",ti:"Simulazione d'esame",su:SIM_N+" domande",btn:"Inizia la simulazione"};
+  if(s.k==="sheet")return{eb:"Leggi",ti:TOPMAP[s.t].name,su:"Scheda · "+sheetMin(s.t)+" min",btn:"Leggi un po'"};
+  if(s.k==="quiz"){const all=topQs(s.t),n=Math.min(10,all.length),rc=Math.min(n,realQs(s.t).length);return{eb:"Domande",ti:TOPMAP[s.t].name,su:n+" domande"+(s.all?"":rc===n?" del corso":" · "+rc+" del corso")+" · "+Math.max(1,Math.round(n*.4))+" min",btn:"Fai qualche domanda"}}
+  if(s.k==="err")return{eb:"Ripasso",ti:"I tuoi errori",su:Math.min(15,s.n)+" domande",btn:"Rivedi gli errori"};
+  return{eb:"Prova",ti:"Simulazione d'esame",su:SIM_N+" domande",btn:"Prova la simulazione"};
 }
 function roundIds(t,n,all){
   const qs=topQs(t),rk=q=>rank(q)-(all&&q.real?.3:0),ord=a=>a.map(q=>[rk(q),q]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -1697,7 +1697,7 @@ function vPiano(){
 /* ---------- STUDIO ---------- */
 function vReader(t){
   const T=TOPMAP[t],bq=blockQs(t),blocks=SHEETS[t].map((b,bi)=>`<section class="glass card rd"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul></div></section>${mqsHTML(bq[bi])}`).join("");
-  return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio">${blocks}<button class="btn cta" data-done="${t}"><span>Fatto, vai al quiz</span>${ARW}</button></div>`;
+  return `<header class="top"><div><h1>${esc(T.short)}</h1></div><div class="hr"><button class="themebtn" data-act="reader-close" aria-label="Chiudi">${XIC}</button></div></header><div class="stack studio">${blocks}<button class="btn cta" data-done="${t}"><span>Passa alle domande</span>${ARW}</button></div>`;
 }
 function vStudio(){
   if(READER&&TOPMAP[READER])return vReader(READER);
@@ -1707,7 +1707,7 @@ function vStudio(){
     body=TOPICS.map(t=>{
       const bq=blockQs(t.id),blocks=SHEETS[t.id].map((b,bi)=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[bi])}</div>`).join("");
       return `<details class="sheet glass" id="sheet-${t.id}" ${openSheet===t.id?"open":""}><summary>${dot(t.id)}<span class="nm">${READ[CID+":"+t.id]?"✓ ":""}${esc(t.name)}<small>${t.name!==SECMAP[t.sec].name?esc(SECMAP[t.sec].name)+" · ":""}${topQs(t.id).length} domande · ${sheetMin(t.id)+Math.round(topQs(t.id).length*.4)} min</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Fatto, vai al quiz</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
+      <div class="sb">${blocks}<button class="btn" data-done="${t.id}">Passa alle domande</button><div class="chips"><button class="chip" data-fc="${t.id}">Flashcard</button><button class="chip" data-corso="${t.id}">${C.corsoL}</button></div></div></details>`}).join("");
   }else if(studioTab==="quiz"){
     return `<header class="top"><div><h1>Studio</h1></div><div class="hr"><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header><div class="stack quizhome">${seg}${quizInner()}</div>`;
   }else{
@@ -1808,7 +1808,7 @@ function quizInner(){
     <h2>Simulazione</h2>
     ${C.flow}
     <div class="seg dark" role="group" aria-label="Da dove pescare le domande"><button data-pool="corso" aria-pressed="${SETT.pool!=="tutte"}">${C.srcL}</button><button data-pool="tutte" aria-pressed="${SETT.pool==="tutte"}">Tutte le ${QS.filter(q=>!q.vf).length}</button></div>
-    <button class="btn white" data-act="start-sim">Inizia la simulazione</button>
+    <button class="btn white" data-act="start-sim">Prova la simulazione</button>
   </section>
   <section class="glass card qsum">
     <div class="ch"><h2>Le tue domande</h2>${T.pct===null?"":`<span class="small muted num">${T.pct}% giuste</span>`}</div>
