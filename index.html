@@ -799,7 +799,6 @@ body.exs-open{overflow:hidden}
 .sg .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sg h2{font-size:17px}
 .segs.tp{display:flex;gap:6px}
-.sg .pbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}.sg .pbar b{font-size:14px;font-weight:800;color:var(--acc2)}.sg .pbar.ok b{color:var(--ok)}.sg .pbar.ok .bar i{background:var(--ok)}
 .segs.tp i{flex:1;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--acc) var(--f),rgba(224,69,123,.16) var(--f))}
 .segs.tp i.ok{background:var(--ok)}
 .segs.tp i.cur{box-shadow:0 0 0 2px var(--acc)}
@@ -1528,11 +1527,11 @@ function vPiano(){
   const cd=dl>1?"-"+dl+" giorni":dl===1?"-1 giorno":dl===0?"Oggi":"Conclusa";
   const seq=topicOrder(),done=seq.filter(t=>tState(t).done).length,st=nextStep();
   const segs=seq.map(t=>{const x=tState(t);return `<i class="${x.done?"ok":""} ${(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all?"cur":""}" style="--f:${Math.round(x.m*100)}%"></i>`}).join("");
-  const info=impPanel(),gp=sheetProg();
+  const info=impPanel();
   return `<header class="top"><div><h1>Panoramica</h1></div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
   ${goCard()}
-  <section class="glass card sg" role="button" tabindex="0" data-studio="schede"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div><div class="pbar${gp.p>=100?" ok":""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${gp.p}"><div class="bar"><i style="width:${gp.p}%"></i></div><b class="num">${gp.p}%</b></div></section>
+  <section class="glass card sg" role="button" tabindex="0" data-studio="schede"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
   <section class="glass lvb td" role="button" tabindex="0" data-studio="quiz"><b class="num">${nf}/${QS.length} domande</b><div class="bar"><i style="width:${pf}%"></i></div><b class="num pf">${pf}%</b></section>
   <details class="glass card more"><summary>Strategia d'esame</summary>${C.id==="stat"?statExtra():f3Extra()}</details>
   ${exDelBox((EXMS.find(y=>!y.x&&courseOf(y)===CID)||{}).subj,PMOD&&EXMS.find(y=>y.id===PMOD&&!y.x))}
@@ -1541,7 +1540,6 @@ function vPiano(){
 
 /* ---------- STUDIO ---------- */
 const rdDone=(t,k)=>{const l=blockQs(t)[k]||[];return l.length?l.every(id=>RDA[id]!==undefined):!!RDV[CID+":"+t+":"+k]};
-const sheetProg=()=>{let n=0,d=0;for(const t of TOPICS){const m=SHEETS[t.id].length;n+=m;for(let k=0;k<m;k++)if(rdDone(t.id,k))d++}return{n,d,p:n?Math.round(100*d/n):0}};
 const rdOpen=t=>{const n=SHEETS[t].length;for(let k=0;k<n;k++)if(!rdDone(t,k))return k;return -1};
 const rdStart=t=>Math.max(0,rdOpen(t));
 function rdNav(t,i){
