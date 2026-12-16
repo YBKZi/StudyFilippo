@@ -1952,7 +1952,7 @@ function syncChip(){
 const exNum=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null};
 const exDone=x=>!!x.grade;
 const fmtN=n=>(Math.round(n*10)/10).toString().replace(".",",");
-function exStatus(x){const r=exStatus0(x);if(isF1(x)&&!x.grade)r.c="hot";else if(isF3(x)&&!x.grade&&r.c==="hot")r.c="";return r}
+function exStatus(x){const r=exStatus0(x);if(x.id==="stat-p1"&&!x.grade)return {t:"",c:"wait",k:"d"};if(isF1(x)&&!x.grade)r.c="hot";else if(isF3(x)&&!x.grade&&r.c==="hot")r.c="";return r}
 function exStatus0(x){
   if(x.grade)return {t:x.max?`${x.grade}/${x.max}`:x.grade,c:"ok",k:"g"};
   const d=exDate(x);if(!d)return {t:"data",c:"wait",k:"d"};
