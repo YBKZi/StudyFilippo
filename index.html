@@ -72,6 +72,7 @@ body.insession .wrap{padding-bottom:calc(120px + var(--safe-b))}
 /* intestazione */
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 2px 18px}
 .top h1{font-family:var(--fd);font-weight:800;font-size:38px;letter-spacing:-.035em;line-height:1}
+.top .hsub{display:block;margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
 .top .date{font-size:13px;font-weight:700;color:var(--acc2);background:var(--glass2);border:1px solid var(--line);padding:6px 12px;border-radius:99px;white-space:nowrap}
 .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--acc2);opacity:.9}
 .eyebrow em{font-style:normal;color:var(--acc)}
@@ -1555,7 +1556,8 @@ function vPiano(){
   const seq=topicOrder(),done=seq.filter(t=>tState(t).done).length,st=nextStep();
   const segs=seq.map(t=>{const x=tState(t);return `<i class="${x.done?"ok":""} ${(st.k==="sheet"||st.k==="quiz")&&st.t===t&&!st.all?"cur":""}" style="--f:${Math.round(x.m*100)}%"></i>`}).join("");
   const info=impPanel();
-  return `<header class="top"><div><h1>Panoramica</h1></div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
+  const HN=CID==="stat"?["Statistica",""]:CID==="f3"?["Fondamenti","Modulo 3"]:["Fondamenti","Modulo 1"];
+  return `<header class="top"><div><h1>${HN[0]}</h1>${HN[1]?`<span class="hsub">${HN[1]}</span>`:""}</div><div class="hr"><span class="pl2">${cd}</span><button class="themebtn" data-act="exmenu" aria-label="Esami">${MENUICO}</button></div></header>
   <div class="stack home">${syncChip()}${info}
   ${goCard()}
   <section class="glass card sg" role="button" tabindex="0" data-studio="schede"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
