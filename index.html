@@ -1209,7 +1209,7 @@ const COURSES={
   wt:t=>"~"+SECMAP[t.sec].n+" su 18 in prova",
   msg:v=>v>=24?"Ottimo. Ripassa solo gli errori.":v>=16?"Sufficiente. Guarda gli argomenti dove hai perso punti.":"Ancora sotto. Riprendi la scheda dell'argomento più debole e riprova."}
 };
-function defCourse(){const now=new Date();now.setHours(0,0,0,0);let best=null;Object.keys(COURSES).forEach(id=>{const x=EXMS.find(y=>!y.x&&courseOf(y)===id),d=x&&exDate(x);if(d&&d>=now&&(!best||d<best.d))best={id,d}});return best?best.id:"stat"}
+function defCourse(){return "f1"}
 function setCourse(id,first){
   if(!COURSES[id])id="stat";C=COURSES[id];CID=id;const D=C.data();
   SECS=D.secs;TOPICS=D.topics;SHEETS=D.sheets;CARDS=D.cards;PLAN=D.plan;SRCS=D.srcs;COL=D.col;
