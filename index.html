@@ -131,6 +131,8 @@ body.insession .wrap{padding-bottom:calc(120px + var(--safe-b))}
 .fresh{animation:exin .38s cubic-bezier(.2,.8,.2,1) both}
 .exform{animation:exin .26s cubic-bezier(.2,.8,.2,1) both}
 .exr:not([data-mid="fond-m2"]):has(.exe[data-lock]){opacity:.55}.exr.sel:not(.quick){border-color:#E0457B!important;box-shadow:0 0 0 3px rgba(224,69,123,.55)!important;background:rgba(255,255,255,.95)!important}.exr.sel.n-hot:not(.quick){border-color:#FF7A50!important;box-shadow:0 0 0 3px rgba(255,122,80,.6)!important;background:#FFF1EA!important}
+.trk .tk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}.trk .tk div{display:grid;gap:2px;text-align:center}.trk .tk b{font-size:20px}.trk .tk span{font-size:11px;font-weight:700;opacity:.6}.trk .tb{display:flex;align-items:flex-end;gap:4px;height:56px}.trk .tb i{flex:1;border-radius:4px 4px 2px 2px;background:rgba(224,69,123,.35)}.trk .tb i.t{background:#E0457B}.trk .ts{display:flex;gap:14px;margin-top:12px;font-size:13px}.trk .ts .r{display:flex;gap:6px;align-items:baseline}.trk .ts span{opacity:.6}
+[data-theme=dark] .trk .tb i{background:rgba(255,142,186,.35)}[data-theme=dark] .trk .tb i.t{background:#FF8EBA}
 .exr.quick,.exr.fresh{animation:none}.exr.quick>*,.exr.fresh>*{animation:exfade .22s ease-out both}@keyframes exfade{from{opacity:0}to{opacity:1}}
 .exr.quick{align-items:center;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid var(--line)}.exr.quick .exn{flex:1}.exr.quick input{width:50px;font:inherit;font-size:17px;font-weight:700;text-align:center;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}.exr.quick .qs{color:var(--muted);font-weight:700}
 .exr>.pill{min-width:64px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;align-self:center;min-height:32px;padding:0 8px;white-space:nowrap;font-size:13px;cursor:pointer}.exr>.pill.ex-wait{border:1px dashed var(--line)}.exr>.pill.ex-vt{background:var(--grad);color:#fff;font-weight:800;box-shadow:0 6px 14px -6px rgba(194,24,91,.7)}
@@ -1550,8 +1552,21 @@ function vPiano(){
   <section class="glass card sg" role="button" tabindex="0" data-studio="schede"><div class="ch"><h2>Argomenti</h2><span class="num muted">${done} di ${seq.length}</span></div><div class="segs tp">${segs}</div></section>
   <section class="glass lvb td" role="button" tabindex="0" data-studio="quiz"><b class="num">${nf}/${QS.length} domande</b><div class="bar"><i style="width:${pf}%"></i></div><b class="num pf">${pf}%</b></section>
   <details class="glass card more"><summary>Strategia d'esame</summary>${C.id==="stat"?statExtra():f3Extra()}</details>
+  ${trackCard()}
   ${exDelBox((EXMS.find(y=>!y.x&&courseOf(y)===CID)||{}).subj,PMOD&&EXMS.find(y=>y.id===PMOD&&!y.x))}
   </div>`;
+}
+
+function trackCard(){
+  if(!isOwn())return "";
+  const now=new Date(),days=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const k=dkey(d),x=DAYS[k]||{n:0,ok:0};days.push({k,d,n:x.n||0,ok:x.ok||0})}
+  const mx=Math.max(1,...days.map(x=>x.n)),tot=days.reduce((a,x)=>a+x.n,0),okT=days.reduce((a,x)=>a+x.ok,0),act=days.filter(x=>x.n>0).length,td=days[13];
+  let last="mai";if(RACT){const d=new Date(RACT),dd=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),hm=d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});last=(dd===0?"oggi":dd===1?"ieri":dd+" giorni fa")+" "+hm}
+  const bars=days.map(x=>`<i class="${x.k===td.k?"t":""}" style="height:${Math.max(x.n?8:3,Math.round(x.n/mx*100))}%" title="${x.k}: ${x.n}"></i>`).join("");
+  const sims=HIST.slice(0,3).map(h=>{const d=new Date(h.t);return `<div class="r"><span>${d.getDate()}/${d.getMonth()+1}</span><b class="num">${String(h.pts).replace(".",",")}</b></div>`}).join("");
+  return `<section class="glass card trk"><div class="ch"><h2>Tracking</h2><span class="small muted num">${last}</span></div>
+  <div class="tk"><div><b class="num">${td.n}</b><span>oggi</span></div><div><b class="num">${tot?Math.round(okT/tot*100):0}%</b><span>giuste</span></div><div><b class="num">${act}/14</b><span>giorni</span></div><div><b class="num">${Math.round(tot/14)}</b><span>al giorno</span></div></div>
+  <div class="tb">${bars}</div>${sims?`<div class="ts">${sims}</div>`:""}</section>`;
 }
 
 /* ---------- STUDIO ---------- */
@@ -1814,11 +1829,12 @@ async function rpc(fn,body){
   const t=await r.text();return t?JSON.parse(t):null;
 }
 const isAuthErr=e=>e&&(e.code===401||e.code===403||e.code===400);
-async function getRemote(){const rows=await rpc("filippo_get",{});const row=(rows||[]).find(x=>x.id===DOCID);return row?row.data:null}
+let RACT=0;const isOwn=()=>{try{return localStorage.getItem("sf.owner")==="1"}catch(_){return false}};
+async function getRemote(){const rows=await rpc("filippo_get",{});const row=(rows||[]).find(x=>x.id===DOCID);if(row&&row.data&&(row.data.active||0)>RACT)RACT=row.data.active;return row?row.data:null}
 function touch(){LOCALUPD=Date.now();store.set("upd",LOCALUPD);schedulePush()}
 function payload(){
   return {v:1,upd:LOCALUPD,last:LAST,plan:Object.keys(PLANCHK).filter(k=>PLANCHK[k]),hist:HIST,
-    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:Date.now()};
+    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now()};
 }
 function schedulePush(){if(DEAD||!SKEY)return;SYNC.pending=true;clearTimeout(pushT);pushT=setTimeout(pushNow,2500)}
 async function pushNow(){
