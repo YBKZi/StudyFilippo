@@ -133,6 +133,7 @@ body.insession .wrap{padding-bottom:calc(120px + var(--safe-b))}
 .exr:not([data-mid="fond-m2"]):has(.exe[data-lock]){opacity:.55}.exr.sel:not(.quick){border-color:#E0457B!important;box-shadow:0 0 0 3px rgba(224,69,123,.55)!important;background:rgba(255,255,255,.95)!important}.exr.sel.n-hot:not(.quick){border-color:#FF7A50!important;box-shadow:0 0 0 3px rgba(255,122,80,.6)!important;background:#FFF1EA!important}
 .trk .tk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}.trk .tk div{display:grid;gap:2px;text-align:center}.trk .tk b{font-size:20px}.trk .tk span{font-size:11px;font-weight:700;opacity:.6}.trk .tb{display:flex;align-items:flex-end;gap:4px;height:56px}.trk .tb i{flex:1;border-radius:4px 4px 2px 2px;background:rgba(224,69,123,.35)}.trk .tb i.t{background:#E0457B}.trk .ts{display:flex;gap:14px;margin-top:12px;font-size:13px}.trk .ts .r{display:flex;gap:6px;align-items:baseline}.trk .ts span{opacity:.6}
 [data-theme=dark] .trk .tb i{background:rgba(255,142,186,.35)}[data-theme=dark] .trk .tb i.t{background:#FF8EBA}
+.trk .ts.col{flex-direction:column;gap:6px}.trk .ts.col .r{justify-content:space-between;width:100%}.trk .tb.hb{height:40px}
 .exr.quick,.exr.fresh{animation:none}.exr.quick>*,.exr.fresh>*{animation:exfade .22s ease-out both}@keyframes exfade{from{opacity:0}to{opacity:1}}
 .exr.quick{align-items:center;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid var(--line)}.exr.quick .exn{flex:1}.exr.quick input{width:50px;font:inherit;font-size:17px;font-weight:700;text-align:center;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}.exr.quick .qs{color:var(--muted);font-weight:700}
 .exr>.pill{min-width:64px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;align-self:center;min-height:32px;padding:0 8px;white-space:nowrap;font-size:13px;cursor:pointer}.exr>.pill.ex-wait{border:1px dashed var(--line)}.exr>.pill.ex-vt{background:var(--grad);color:#fff;font-weight:800;box-shadow:0 6px 14px -6px rgba(194,24,91,.7)}
@@ -1149,6 +1150,7 @@ const store={
 };
 let HIST=store.get("hist",[]),ERR=store.get("err",{}),LAST=store.get("last",{}),PLANCHK=store.get("plan",{}),FCK=store.get("fc",{});
 let DAYS=store.get("days",{}),READ=store.get("read",{}),DGOAL=store.get("dg",{}),RDA=store.get("rda",{}),RDV=store.get("rdv",{});
+let SESS=store.get("sess",[]);
 let THEME=store.get("theme","auto");
 const isDark=()=>THEME==="dark"||(THEME==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 function applyTheme(){const d=isDark();document.documentElement.dataset.theme=d?"dark":"light";const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#1A0B14":"#FFF0F5"}
@@ -1564,9 +1566,22 @@ function trackCard(){
   let last="mai";if(RACT){const d=new Date(RACT),dd=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),hm=d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});last=(dd===0?"oggi":dd===1?"ieri":dd+" giorni fa")+" "+hm}
   const bars=days.map(x=>`<i class="${x.k===td.k?"t":""}" style="height:${Math.max(x.n?8:3,Math.round(x.n/mx*100))}%" title="${x.k}: ${x.n}"></i>`).join("");
   const sims=HIST.slice(0,3).map(h=>{const d=new Date(h.t);return `<div class="r"><span>${d.getDate()}/${d.getMonth()+1}</span><b class="num">${String(h.pts).replace(".",",")}</b></div>`}).join("");
+  const since=now.getTime()-14*864e5,ss=SESS.filter(x=>x.o>=since),nop=ss.length,mins=Math.round(ss.reduce((a,x)=>a+(x.a||0),0)/60000);
+  const hh=new Array(24).fill(0);ss.forEach(x=>hh[new Date(x.o).getHours()]++);const hmx=Math.max(1,...hh);
+  const hbars=hh.map((v,h)=>`<i style="height:${Math.max(v?10:2,Math.round(v/hmx*100))}%" title="${h}:00 · ${v}"></i>`).join("");
+  const dm=new Map();DAYS&&Object.keys(DAYS);const dayMins={};ss.forEach(x=>{const k=dkey(new Date(x.o));dayMins[k]=(dayMins[k]||0)+(x.a||0)});
+  const minBars=days.map(x=>{const m=Math.round((dayMins[x.k]||0)/60000);return {m}});
+  const mmx=Math.max(1,...minBars.map(x=>x.m));
+  const mbars=minBars.map((x,i)=>`<i class="${days[i].k===td.k?"t":""}" style="height:${Math.max(x.m?8:3,Math.round(x.m/mmx*100))}%" title="${days[i].k}: ${x.m} min"></i>`).join("");
+  const recent=ss.slice(0,6).map(x=>{const o=new Date(x.o),c=x.c?new Date(x.c):null,mn=Math.round((x.a||0)/60000);return `<div class="r"><span>${o.getDate()}/${o.getMonth()+1} · ${o.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}${c?"–"+c.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):""}</span><b class="num">${mn?mn+" min":"<1 min"}</b></div>`}).join("");
   return `<section class="glass card trk"><div class="ch"><h2>Tracking</h2><span class="small muted num">${last}</span></div>
   <div class="tk"><div><b class="num">${td.n}</b><span>oggi</span></div><div><b class="num">${tot?Math.round(okT/tot*100):0}%</b><span>giuste</span></div><div><b class="num">${act}/14</b><span>giorni</span></div><div><b class="num">${Math.round(tot/14)}</b><span>al giorno</span></div></div>
-  <div class="tb">${bars}</div>${sims?`<div class="ts">${sims}</div>`:""}</section>`;
+  <div class="tb">${bars}</div>${sims?`<div class="ts">${sims}</div>`:""}
+  <div class="tk" style="margin-top:14px"><div><b class="num">${nop}</b><span>aperture 14gg</span></div><div><b class="num">${mins}</b><span>min totali</span></div><div><b class="num">${nop?Math.round(mins/nop):0}</b><span>min/apertura</span></div></div>
+  <p class="small muted" style="margin:10px 0 4px">Minuti di utilizzo al giorno</p><div class="tb">${mbars}</div>
+  <p class="small muted" style="margin:14px 0 4px">Orari di apertura (ultimi 14 giorni)</p><div class="tb hb">${hbars}</div>
+  ${recent?`<p class="small muted" style="margin:14px 0 4px">Ultime aperture</p><div class="ts col">${recent}</div>`:""}
+  </section>`;
 }
 
 /* ---------- STUDIO ---------- */
@@ -1834,7 +1849,7 @@ async function getRemote(){const rows=await rpc("filippo_get",{});const row=(row
 function touch(){LOCALUPD=Date.now();store.set("upd",LOCALUPD);schedulePush()}
 function payload(){
   return {v:1,upd:LOCALUPD,last:LAST,plan:Object.keys(PLANCHK).filter(k=>PLANCHK[k]),hist:HIST,
-    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now()};
+    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now(),sess:SESS.slice(0,60)};
 }
 function schedulePush(){if(DEAD||!SKEY)return;SYNC.pending=true;clearTimeout(pushT);pushT=setTimeout(pushNow,2500)}
 async function pushNow(){
@@ -1870,7 +1885,8 @@ function mergeRemote(r){
   LAST=L;HIST=H;PLANCHK=P;FCK=F;ERR={};Object.keys(LAST).forEach(id=>{if(LAST[id]===false)ERR[id]=1});
   SEEN=Math.max(SEEN,r.seen||0);
   const dBefore=canon(DAYS)+JSON.stringify(Object.keys(READ).sort());
-  {const dm=Object.assign({},DAYS);Object.keys(r.days||{}).forEach(k=>{const x=dm[k]||{},y=r.days[k]||{};dm[k]={n:Math.max(x.n||0,y.n||0),ok:Math.max(x.ok||0,y.ok||0),r:Math.max(x.r||0,y.r||0)}});DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
+  {const dm=Object.assign({},DAYS);Object.keys(r.days||{}).forEach(k=>{const x=dm[k]||{},y=r.days[k]||{};dm[k]={n:Math.max(x.n||0,y.n||0),ok:Math.max(x.ok||0,y.ok||0),r:Math.max(x.r||0,y.r||0)}})
+  {const sm={};SESS.concat(Array.isArray(r.sess)?r.sess:[]).forEach(x=>{if(x&&x.o)sm[x.o]=x});SESS=Object.values(sm).sort((a,b)=>b.o-a.o).slice(0,200)};DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
   const dChanged=dBefore!==canon(DAYS)+JSON.stringify(Object.keys(READ).sort()),dNeed=canon(r.days||{})!==canon(DAYS)||JSON.stringify((r.read||[]).slice().sort())!==JSON.stringify(Object.keys(READ).filter(k=>READ[k]).sort());
   const exBefore=JSON.stringify(EXMS),em={};EXMS.concat(Array.isArray(r.ex)?r.ex.filter(x=>x&&x.id):[]).forEach(x=>{const o=em[x.id];if(!o||(x.u||0)>(o.u||0))em[x.id]=x});
   EXMS=Object.values(em);fixHard();store.set("ex",EXMS);const exChanged=JSON.stringify(EXMS)!==exBefore,exNeed=JSON.stringify(EXMS.slice().sort((a,b)=>a.id<b.id?-1:1))!==JSON.stringify((Array.isArray(r.ex)?r.ex:[]).slice().sort((a,b)=>a.id<b.id?-1:1));
@@ -1893,7 +1909,8 @@ function importProgress(r){
   FCK=impNewer?Object.assign({},FCK,rf):Object.assign({},rf,FCK);
   ERR={};Object.keys(LAST).forEach(id=>{if(LAST[id]===false)ERR[id]=1});
   SEEN=Math.max(SEEN,r.seen||0);
-  {const dm=Object.assign({},DAYS);Object.keys(r.days||{}).forEach(k=>{const x=dm[k]||{},y=r.days[k]||{};dm[k]={n:Math.max(x.n||0,y.n||0),ok:Math.max(x.ok||0,y.ok||0),r:Math.max(x.r||0,y.r||0)}});DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
+  {const dm=Object.assign({},DAYS);Object.keys(r.days||{}).forEach(k=>{const x=dm[k]||{},y=r.days[k]||{};dm[k]={n:Math.max(x.n||0,y.n||0),ok:Math.max(x.ok||0,y.ok||0),r:Math.max(x.r||0,y.r||0)}})
+  {const sm={};SESS.concat(Array.isArray(r.sess)?r.sess:[]).forEach(x=>{if(x&&x.o)sm[x.o]=x});SESS=Object.values(sm).sort((a,b)=>b.o-a.o).slice(0,200)};DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
   store.set("last",LAST);store.set("hist",HIST);store.set("plan",PLANCHK);store.set("fc",FCK);store.set("err",ERR);store.set("seen",SEEN);
   touch();return true;
 }
@@ -2322,6 +2339,18 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view){view=v;render()}});
 initSync();
 try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!(SES&&!SES.done)&&!window.__swr){window.__swr=1;saveNav();location.reload()}});navigator.serviceWorker.register("sw.js").catch(()=>{})})}catch(e){}
+/* registro aperture/chiusure e tempo attivo, solo per il tracking del dispositivo marcato */
+(function(){
+  let cur=null,lastTick=0;
+  function openSess(){cur={o:Date.now(),c:0,a:0};}
+  function closeSess(){if(!cur)return;cur.c=Date.now();if(cur.a>1500){SESS.unshift(cur);SESS=SESS.slice(0,200);store.set("sess",SESS);touch()}cur=null}
+  function tick(){if(!cur||document.hidden)return;const n=Date.now();if(lastTick)cur.a+=Math.min(15000,n-lastTick);lastTick=n}
+  openSess();lastTick=Date.now();
+  setInterval(tick,5000);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();closeSess()}else{openSess();lastTick=Date.now()}});
+  window.addEventListener("pagehide",()=>{tick();closeSess()});
+})();
+
 /* avviso di apertura: il server manda una notifica solo ai dispositivi registrati (non a questo), a ogni apertura */
 async function sfPing(){try{
   if(location.hostname!=="ybkzi.github.io")return;if(localStorage.getItem("sf.owner")==="1")return;
