@@ -130,7 +130,7 @@ body.insession .wrap{padding-bottom:calc(120px + var(--safe-b))}
 @keyframes exin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .fresh{animation:exin .38s cubic-bezier(.2,.8,.2,1) both}
 .exform{animation:exin .26s cubic-bezier(.2,.8,.2,1) both}
-.exr:not([data-mid="fond-m2"]):has(.exe[data-lock]){opacity:.55}.exr.sel:not(.quick){border-color:#E0457B;box-shadow:0 0 0 2px rgba(224,69,123,.4)}.exr.sel.n-hot:not(.quick){border-color:#FF7A50;box-shadow:0 0 0 2px rgba(255,122,80,.45)}
+.exr:not([data-mid="fond-m2"]):has(.exe[data-lock]){opacity:.55}.exr.sel:not(.quick){border-color:#E0457B!important;box-shadow:0 0 0 3px rgba(224,69,123,.55)!important;background:rgba(255,255,255,.95)!important}.exr.sel.n-hot:not(.quick){border-color:#FF7A50!important;box-shadow:0 0 0 3px rgba(255,122,80,.6)!important;background:#FFF1EA!important}
 .exr.quick,.exr.fresh{animation:none}.exr.quick>*,.exr.fresh>*{animation:exfade .22s ease-out both}@keyframes exfade{from{opacity:0}to{opacity:1}}
 .exr.quick{align-items:center;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid var(--line)}.exr.quick .exn{flex:1}.exr.quick input{width:50px;font:inherit;font-size:17px;font-weight:700;text-align:center;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}.exr.quick .qs{color:var(--muted);font-weight:700}
 .exr>.pill{min-width:64px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;align-self:center;min-height:32px;padding:0 8px;white-space:nowrap;font-size:13px;cursor:pointer}.exr>.pill.ex-wait{border:1px dashed var(--line)}.exr>.pill.ex-vt{background:var(--grad);color:#fff;font-weight:800;box-shadow:0 6px 14px -6px rgba(194,24,91,.7)}
@@ -2208,7 +2208,7 @@ document.addEventListener("click",e=>{
   if(t.classList.contains("tab")&&D.go===view)return;
   if(D.act&&D.act.startsWith("ex-")){
     if(D.act==="ex-new"){EXUI="new";render();focusMdl();return}
-    else if(D.act==="ex-mopen"){const x=EXMS.find(y=>y.id===D.ex),cc=x&&courseOf(x);if(cc){PMOD=x.id;setCourse(cc);go("piano")}else if(x){MODID=x.id;SUBJ=x.subj;go("materia")}return}
+    else if(D.act==="ex-mopen"){const x=EXMS.find(y=>y.id===D.ex),cc=x&&courseOf(x);if(cc){PMOD=x.id;setCourse(cc);try{exsPaint()}catch(_){}go("piano")}else if(x){MODID=x.id;SUBJ=x.subj;go("materia")}return}
     else if(D.act==="ex-cancel"){EXUI=null;if(MODID){MODID=null;go("esami")}else render();return}
     else if(D.act==="ex-mod"){const cur=exList().filter(y=>y.subj===D.subj&&y.kind!=="Materia").sort(exOrd),used=new Set(cur.map(y=>y.name));let k=1;while(used.has("Modulo "+k))k++;
       let at=cur.findIndex(y=>{const m=/^Modulo (\d+)$/.exec(y.name||"");return m&&+m[1]>k});if(at<0)at=cur.length;
