@@ -1150,7 +1150,8 @@ const store={
 };
 let HIST=store.get("hist",[]),ERR=store.get("err",{}),LAST=store.get("last",{}),PLANCHK=store.get("plan",{}),FCK=store.get("fc",{});
 let DAYS=store.get("days",{}),READ=store.get("read",{}),DGOAL=store.get("dg",{}),RDA=store.get("rda",{}),RDV=store.get("rdv",{});
-let SESS=store.get("sess",[]);
+let SESS=store.get("sess",[]),CURS=null;
+const trkAdd=k=>{if(CURS)CURS[k]=(CURS[k]||0)+1};
 let THEME=store.get("theme","auto");
 const isDark=()=>THEME==="dark"||(THEME==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 function applyTheme(){const d=isDark();document.documentElement.dataset.theme=d?"dark":"light";const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#1A0B14":"#FFF0F5"}
@@ -1561,26 +1562,13 @@ function vPiano(){
 
 function trackCard(){
   if(!isOwn())return "";
-  const now=new Date(),days=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const k=dkey(d),x=DAYS[k]||{n:0,ok:0};days.push({k,d,n:x.n||0,ok:x.ok||0})}
-  const mx=Math.max(1,...days.map(x=>x.n)),tot=days.reduce((a,x)=>a+x.n,0),okT=days.reduce((a,x)=>a+x.ok,0),act=days.filter(x=>x.n>0).length,td=days[13];
-  let last="mai";if(RACT){const d=new Date(RACT),dd=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),hm=d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});last=(dd===0?"oggi":dd===1?"ieri":dd+" giorni fa")+" "+hm}
-  const bars=days.map(x=>`<i class="${x.k===td.k?"t":""}" style="height:${Math.max(x.n?8:3,Math.round(x.n/mx*100))}%" title="${x.k}: ${x.n}"></i>`).join("");
-  const sims=HIST.slice(0,3).map(h=>{const d=new Date(h.t);return `<div class="r"><span>${d.getDate()}/${d.getMonth()+1}</span><b class="num">${String(h.pts).replace(".",",")}</b></div>`}).join("");
-  const since=now.getTime()-14*864e5,ss=SESS.filter(x=>x.o>=since),nop=ss.length,mins=Math.round(ss.reduce((a,x)=>a+(x.a||0),0)/60000);
-  const hh=new Array(24).fill(0);ss.forEach(x=>hh[new Date(x.o).getHours()]++);const hmx=Math.max(1,...hh);
-  const hbars=hh.map((v,h)=>`<i style="height:${Math.max(v?10:2,Math.round(v/hmx*100))}%" title="${h}:00 · ${v}"></i>`).join("");
-  const dm=new Map();DAYS&&Object.keys(DAYS);const dayMins={};ss.forEach(x=>{const k=dkey(new Date(x.o));dayMins[k]=(dayMins[k]||0)+(x.a||0)});
-  const minBars=days.map(x=>{const m=Math.round((dayMins[x.k]||0)/60000);return {m}});
-  const mmx=Math.max(1,...minBars.map(x=>x.m));
-  const mbars=minBars.map((x,i)=>`<i class="${days[i].k===td.k?"t":""}" style="height:${Math.max(x.m?8:3,Math.round(x.m/mmx*100))}%" title="${days[i].k}: ${x.m} min"></i>`).join("");
-  const recent=ss.slice(0,6).map(x=>{const o=new Date(x.o),c=x.c?new Date(x.c):null,mn=Math.round((x.a||0)/60000);return `<div class="r"><span>${o.getDate()}/${o.getMonth()+1} · ${o.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}${c?"–"+c.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):""}</span><b class="num">${mn?mn+" min":"<1 min"}</b></div>`}).join("");
-  return `<section class="glass card trk"><div class="ch"><h2>Tracking</h2><span class="small muted num">${last}</span></div>
-  <div class="tk"><div><b class="num">${td.n}</b><span>oggi</span></div><div><b class="num">${tot?Math.round(okT/tot*100):0}%</b><span>giuste</span></div><div><b class="num">${act}/14</b><span>giorni</span></div><div><b class="num">${Math.round(tot/14)}</b><span>al giorno</span></div></div>
-  <div class="tb">${bars}</div>${sims?`<div class="ts">${sims}</div>`:""}
-  <div class="tk" style="margin-top:14px"><div><b class="num">${nop}</b><span>aperture 14gg</span></div><div><b class="num">${mins}</b><span>min totali</span></div><div><b class="num">${nop?Math.round(mins/nop):0}</b><span>min/apertura</span></div></div>
-  <p class="small muted" style="margin:10px 0 4px">Minuti di utilizzo al giorno</p><div class="tb">${mbars}</div>
-  <p class="small muted" style="margin:14px 0 4px">Orari di apertura (ultimi 14 giorni)</p><div class="tb hb">${hbars}</div>
-  ${recent?`<p class="small muted" style="margin:14px 0 4px">Ultime aperture</p><div class="ts col">${recent}</div>`:""}
+  const ss=SESS.filter(x=>x.v===2),sum=k=>ss.reduce((a,x)=>a+(x[k]||0),0),mins=sum("a")/60000,q=sum("q"),pp=sum("p"),t=sum("t");
+  const f=m=>m<1?(Math.round(m*100)/100).toString().replace(".",","):m<10?(Math.round(m*10)/10).toString().replace(".",","):String(Math.round(m)),per=n=>n?f(mins/n):"–",tm=d=>d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+  const rows=ss.slice(0,12).map(x=>{const o=new Date(x.o),m=(x.a||0)/60000;return `<div class="r"><span>${o.getDate()}/${o.getMonth()+1} · ${tm(o)}</span><b class="num">${m<1?"<1":Math.round(m)} min</b></div>`}).join("");
+  return `<section class="glass card trk"><div class="ch"><h2>Tracking</h2><span class="small muted num">${ss.length} ${ss.length===1?"apertura":"aperture"}</span></div>
+  <div class="tk"><div><b class="num">${q}</b><span>domande</span></div><div><b class="num">${pp}</b><span>paragrafi</span></div><div><b class="num">${t}</b><span>argomenti</span></div><div><b class="num">${f(mins)}</b><span>min totali</span></div></div>
+  <div class="tk"><div><b class="num">${per(q)}</b><span>min/domanda</span></div><div><b class="num">${per(pp)}</b><span>min/paragrafo</span></div><div><b class="num">${per(t)}</b><span>min/argomento</span></div></div>
+  ${rows?`<div class="ts col" style="margin-top:14px">${rows}</div>`:""}
   </section>`;
 }
 
@@ -1598,7 +1586,7 @@ function rdNav(t,i){
 function rdPaint(){const t=READER;if(!t)return;document.querySelectorAll(".rdd").forEach((d,k)=>d.classList.toggle("d",rdDone(t,k)));const nv=document.querySelector(".rdnav");if(nv)nv.innerHTML=rdNav(t,RDI)}
 function vReader(t){
   const T=TOPMAP[t],bs=SHEETS[t],n=bs.length,i=Math.max(0,Math.min(RDI,n-1)),b=bs[i],bq=blockQs(t),last=i===n-1;
-  const vk=CID+":"+t+":"+i;if(!(bq[i]||[]).length&&!RDV[vk]){RDV[vk]=1;store.set("rdv",RDV);touch()}const dir=RDDIR;RDDIR=0;
+  const vk=CID+":"+t+":"+i;if(!(bq[i]||[]).length&&!RDV[vk]){RDV[vk]=1;trkAdd("p");store.set("rdv",RDV);touch()}const dir=RDDIR;RDDIR=0;
   const dots=bs.map((_,k)=>`<button class="rdd ${rdDone(t,k)?"d":""} ${k===i?"c":""}" data-rd="${k}" aria-label="Paragrafo ${k+1}"></button>`).join("");
   const card=`<section class="glass card rd ${dir>0?"rf":dir<0?"rb":""}" id="rd-${i}"><div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(p=>`<li>${md(p)}</li>`).join("")}</ul>${mqsHTML(bq[i])}</div></section>`;
   const nav=`<div class="rdnav">${rdNav(t,i)}</div>`;
@@ -1646,7 +1634,8 @@ function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
 function clock(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function record(id,a){
   const q=BYID[id];if(a===undefined)return;
-  const ok=a===q.ans;LAST[id]=ok;store.set("last",LAST);dayBump(ok);
+  const ok=a===q.ans,wasD=CURS?tState(q.top).done:false;LAST[id]=ok;store.set("last",LAST);dayBump(ok);
+  if(CURS){trkAdd("q");if(!wasD&&tState(q.top).done)trkAdd("t")}
   if(ok)delete ERR[id];else ERR[id]=1;store.set("err",ERR);touch();
 }
 function pick(d){
@@ -2273,7 +2262,7 @@ document.addEventListener("click",e=>{
   if(D.topic){SES=null;startTopicRound(D.topic);return}
   if(D.rd!==undefined){const k=+D.rd||0;RDDIR=k>=RDI?1:-1;RDI=k;render();window.scrollTo(0,0);return}
   if(D.qa){const p=D.qa.split("|"),id=p[0],S=RDQ.st[id];if(!S||S.a!==undefined||!BYID[id])return;
-    const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow();S.a=oi;RDA[id]=oi;store.set("rda",RDA);record(id,oi);const ok=oi===q.ans,el=document.getElementById("mq-"+id),box=el&&el.closest(".mqs");if(box){const n0=box.children.length;box.outerHTML=mqsHTML(box.dataset.ids.split(","));const nb=document.querySelector("#mq-"+id).closest(".mqs");if(nb.children.length>n0)nb.lastElementChild.classList.add("rise")}else if(el)el.outerHTML=mqHTML(id);
+    const oi=S.perm[+p[1]],q=BYID[id],vb=votoNow(),pbi=READER?blockQs(READER).findIndex(l=>l.includes(id)):-1,pwas=pbi>=0&&rdDone(READER,pbi);S.a=oi;RDA[id]=oi;store.set("rda",RDA);record(id,oi);if(pbi>=0&&!pwas&&rdDone(READER,pbi))trkAdd("p");const ok=oi===q.ans,el=document.getElementById("mq-"+id),box=el&&el.closest(".mqs");if(box){const n0=box.children.length;box.outerHTML=mqsHTML(box.dataset.ids.split(","));const nb=document.querySelector("#mq-"+id).closest(".mqs");if(nb.children.length>n0)nb.lastElementChild.classList.add("rise")}else if(el)el.outerHTML=mqHTML(id);
     snd(ok?"ok":"ko");vib(ok?12:[24,30,24]);rdPaint();
     if(ok){const o=document.querySelector("#mq-"+id+" .opt.ok");if(o){const r=o.getBoundingClientRect(),dv=votoNow()-vb;if(dv>.04)floatTxt("+"+fv(dv),Math.max(8,r.right-90),r.top+r.height/2-12);burst(r.left+30,r.top+r.height/2,10)}}
     return}
@@ -2339,18 +2328,20 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view){view=v;render()}});
 initSync();
 try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!(SES&&!SES.done)&&!window.__swr){window.__swr=1;saveNav();location.reload()}});navigator.serviceWorker.register("sw.js").catch(()=>{})})}catch(e){}
-/* registro aperture/chiusure e tempo attivo, solo per il tracking del dispositivo marcato */
+/* registro aperture/chiusure e tempo attivo: solo dai dispositivi non marcati */
 (function(){
-  let cur=null,lastTick=0;
-  function openSess(){cur={o:Date.now(),c:0,a:0};}
-  function closeSess(){if(!cur)return;cur.c=Date.now();if(cur.a>1500){SESS.unshift(cur);SESS=SESS.slice(0,200);store.set("sess",SESS);touch()}cur=null}
-  function tick(){if(!cur||document.hidden)return;const n=Date.now();if(lastTick)cur.a+=Math.min(15000,n-lastTick);lastTick=n}
-  openSess();lastTick=Date.now();
+  let last=0;
+  const fin=x=>{if(x&&x.o&&x.a>1500){x.v=2;SESS.unshift(x);SESS=SESS.slice(0,200);store.set("sess",SESS);return true}return false};
+  const save=()=>{try{store.set("sesscur",CURS)}catch(_){}};
+  function open(){CURS=isOwn()?null:{o:Date.now(),c:0,a:0,q:0,p:0,t:0};last=Date.now();save()}
+  function tick(){if(!CURS||document.hidden)return;const n=Date.now();CURS.a+=Math.min(15000,n-last);last=n;CURS.c=n;save()}
+  function close(){if(!CURS)return;tick();const x=CURS;CURS=null;save();if(fin(x)){touch();try{clearTimeout(pushT);pushNow()}catch(_){}}}
+  const old=store.get("sesscur",null);if(old&&old.o&&!isOwn()&&fin(old))touch();
+  open();
   setInterval(tick,5000);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();closeSess()}else{openSess();lastTick=Date.now()}});
-  window.addEventListener("pagehide",()=>{tick();closeSess()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)close();else{open()}});
+  window.addEventListener("pagehide",close);
 })();
-
 /* avviso di apertura: il server manda una notifica solo ai dispositivi registrati (non a questo), a ogni apertura */
 async function sfPing(){try{
   if(location.hostname!=="ybkzi.github.io")return;if(localStorage.getItem("sf.owner")==="1")return;
