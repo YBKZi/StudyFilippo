@@ -1926,7 +1926,7 @@ async function initSync(){
   try{
     const r=await getRemote();
     if(!r){if(LOCALUPD||Object.keys(LAST).length)schedulePush()}
-    else{const m=mergeRemote(r);if(m&&m.needPush)schedulePush();if(!SES&&CID!==defCourse()){setCourse(defCourse());render()}else if(m&&m.changedLocal)softRender()}
+    else{const m=mergeRemote(r);if(m&&m.needPush)schedulePush();if(m&&m.changedLocal)softRender()}
     SYNC.canWrite=true;
   }catch(e){if(isAuthErr(e)&&e.code!==400){show404();return}SYNC.canWrite=false}
   applyStashedImport();
