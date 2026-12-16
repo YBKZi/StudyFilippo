@@ -1993,7 +1993,7 @@ function exDelete(items,msg){
 }
 function exTile(x){
   const d=exDate(x);if(!d)return `<span class="exdt none" data-act="ex-mopen" data-ex="${esc(x.id)}" ${!courseOf(x)?'data-lock="1"':""} aria-hidden="true"><b>–</b></span>`;
-  const m=d.toLocaleDateString("it-IT",{month:"short"}).replace(".",""),y=d.getFullYear()!==new Date().getFullYear()?" ’"+String(d.getFullYear()).slice(2):"";
+  const m=d.toLocaleDateString("it-IT",{month:"short"}).replace(".",""),y="";
   return `<span class="exdt" data-act="ex-mopen" data-ex="${esc(x.id)}" ${!courseOf(x)?'data-lock="1"':""} aria-label="${esc(exFmt(x))}"><b>${d.getDate()}</b><small>${esc(m)}${y}</small></span>`;
 }
 function exCard(){
