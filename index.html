@@ -1160,11 +1160,10 @@ let DAYS=store.get("days",{}),READ=store.get("read",{}),DGOAL=store.get("dg",{})
 let SESS=store.get("sess",[]),CURS=null;
 /* ogni installazione ha un id; i dispositivi marcati (proprietario) non contano nel tracking: le loro sessioni, anche quelle già raccolte, vengono tolte e non tornano più */
 const DID=(()=>{try{let d=localStorage.getItem("sf.did");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem("sf.did",d)}return d}catch(_){return "x"}})();
-const SESSCUT=1797516840000;
 let SDEV=store.get("sdev",[]);
 const ownFlag=()=>{try{return localStorage.getItem("sf.owner")==="1"}catch(_){return false}};
 const sdevSync=extra=>{const a=new Set(SDEV.concat(Array.isArray(extra)?extra:[]));if(ownFlag())a.add(DID);else a.delete(DID);SDEV=[...a];store.set("sdev",SDEV)};
-const keepS=x=>!!(x&&x.o&&(x.d?!SDEV.includes(x.d):x.o>=SESSCUT));
+const keepS=x=>!!(x&&x.o&&(x.d?!SDEV.includes(x.d):x.v===2));
 sdevSync();SESS=SESS.filter(keepS);store.set("sess",SESS);
 const trkAdd=k=>{if(CURS)CURS[k]=(CURS[k]||0)+1};
 let THEME=store.get("theme","auto");
