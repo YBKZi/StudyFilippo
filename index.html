@@ -1842,11 +1842,17 @@ async function rpc(fn,body){
 }
 const isAuthErr=e=>e&&(e.code===401||e.code===403||e.code===400);
 let RACT=0;const isOwn=()=>{try{return localStorage.getItem("sf.owner")==="1"}catch(_){return false}};
+/* sessioni non ancora online: copia in IndexedDB + sincronizzazione in background del service worker (parte anche ad app chiusa, appena torna la rete) */
+const BG={q:true,
+  db(){return new Promise((res,rej)=>{const q=indexedDB.open("sf-bg",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(v){const d=await BG.db();return new Promise((res,rej)=>{const t=d.transaction("kv","readwrite"),o=t.objectStore("kv");if(v===null)o.delete("pend");else o.put(v,"pend");t.oncomplete=()=>{d.close();res()};t.onerror=()=>rej(t.error)})},
+  async queue(force){try{if(DEAD||isOwn()||(BG.q&&!force&&BG.on))return;const key=SKEY||localStorage.getItem(KEYN),pq=JSON.parse(localStorage.getItem("sf.pq")||"[]");if(!key&&!pq.length)return;BG.q=true;BG.on=true;await BG.set({url:SB.url,anon:SB.anon,key:key,doc:DOCID,sess:key?SESS.slice(0,200):[],pings:pq});const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register("sf-sess")}catch(_){}},
+  clear(){if(!BG.q||(()=>{try{return JSON.parse(localStorage.getItem("sf.pq")||"[]").length}catch(_){return 0}})())return;BG.q=false;BG.on=false;BG.set(null).catch(()=>{})}};window.SFBG=BG;
 async function getRemote(){const rows=await rpc("filippo_get",{});const row=(rows||[]).find(x=>x.id===DOCID);if(row&&row.data&&(row.data.active||0)>RACT)RACT=row.data.active;return row?row.data:null}
 function touch(){LOCALUPD=Date.now();store.set("upd",LOCALUPD);schedulePush()}
 function payload(){
   return {v:1,upd:LOCALUPD,last:LAST,plan:Object.keys(PLANCHK).filter(k=>PLANCHK[k]),hist:HIST,
-    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now(),sess:SESS.slice(0,60)};
+    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now(),sess:SESS.slice(0,200)};
 }
 function schedulePush(){if(DEAD||!SKEY)return;SYNC.pending=true;clearTimeout(pushT);pushT=setTimeout(pushNow,2500)}
 async function pushNow(){
@@ -1857,10 +1863,10 @@ async function pushNow(){
     /* prima di scrivere unisco quello che c'è online, così non si perde niente scritto da un altro dispositivo */
     const r=await getRemote();if(r)mergeRemote(r);
     await rpc("filippo_put",{p_id:DOCID,p_data:payload()});
-    SYNC.pushedAt=Date.now();SYNC.canWrite=true;SYNC.err="";
+    SYNC.pushedAt=Date.now();SYNC.canWrite=true;SYNC.err="";BG.clear();
   }catch(e){
     if(isAuthErr(e)&&e.code!==400){SYNC.writing=false;show404();return}
-    SYNC.canWrite=false;SYNC.err="errore";SYNC.dirty=false;clearTimeout(pushT);pushT=setTimeout(pushNow,15000);
+    SYNC.canWrite=false;SYNC.err="errore";SYNC.dirty=false;clearTimeout(pushT);pushT=setTimeout(pushNow,15000);BG.queue();
   }
   SYNC.writing=false;
   if(SYNC.dirty){SYNC.dirty=false;schedulePush()}
@@ -1872,6 +1878,7 @@ const canon=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,o[k]&&typeof o
 function mergeRemote(r){
   if(!r)return false;
   const rl=r.last||{},rupd=r.upd||0,localNewer=LOCALUPD>=rupd;
+  const rso=new Set((Array.isArray(r.sess)?r.sess:[]).map(x=>x&&x.o)),sessNeed=SESS.some(x=>x&&x.o&&!rso.has(x.o));
   const L=Object.assign({},localNewer?rl:LAST,localNewer?LAST:rl);
   const hs={};(HIST.concat(Array.isArray(r.hist)?r.hist:[])).forEach(h=>{if(h&&h.t)hs[h.t]=h});
   const H=Object.values(hs).sort((a,b)=>b.t-a.t).slice(0,12);
@@ -1890,7 +1897,7 @@ function mergeRemote(r){
   store.set("last",LAST);store.set("hist",HIST);store.set("plan",PLANCHK);store.set("fc",FCK);store.set("err",ERR);store.set("seen",SEEN);
   const rp=JSON.stringify([rl,(r.hist||[]),(r.plan||[]).slice().sort(),r.fc||[]]);
   const mp=JSON.stringify([LAST,HIST,Object.keys(PLANCHK).filter(k=>PLANCHK[k]).sort(),Object.keys(FCK).map(k=>[k,FCK[k]])]);
-  return {changedLocal:changedLocal||exChanged||dChanged,needPush:rp!==mp||exNeed||dNeed};
+  return {changedLocal:changedLocal||exChanged||dChanged,needPush:rp!==mp||exNeed||dNeed||sessNeed};
 }
 /* progressi portati da un'altra versione dell'app: si uniscono, non si perde nulla */
 function b64dec(raw){return JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,"+").replace(/_/g,"/")))))}
@@ -1929,8 +1936,9 @@ async function pull(){
   pollBusy=true;
   try{
     const r=await getRemote();
-    if(r&&(r.upd||0)>LOCALUPD){
-      const m=mergeRemote(r);LOCALUPD=r.upd;store.set("upd",LOCALUPD);
+    const ns=!!(r&&Array.isArray(r.sess)&&r.sess.some(x=>x&&x.o&&!SESS.some(y=>y.o===x.o)));
+    if(r&&((r.upd||0)>LOCALUPD||ns)){
+      const m=mergeRemote(r);if((r.upd||0)>LOCALUPD){LOCALUPD=r.upd;store.set("upd",LOCALUPD)}
       if(m&&m.needPush)schedulePush();
       if(m&&m.changedLocal)softRender();else refreshSync();
     }
@@ -2343,7 +2351,7 @@ try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListene
   const save=()=>{try{store.set("sesscur",CURS)}catch(_){}};
   function open(){CURS=isOwn()?null:{o:Date.now(),c:0,a:0,q:0,p:0,t:0};last=Date.now();save()}
   function tick(){if(!CURS||document.hidden)return;const n=Date.now();CURS.a+=Math.min(15000,n-last);last=n;CURS.c=n;save()}
-  function close(){if(!CURS)return;tick();const x=CURS;CURS=null;save();if(fin(x)){touch();try{clearTimeout(pushT);pushNow()}catch(_){}}}
+  function close(){if(!CURS)return;tick();const x=CURS;CURS=null;save();if(fin(x)){touch();try{BG.queue(true);clearTimeout(pushT);pushNow()}catch(_){}}}
   const old=store.get("sesscur",null);if(old&&old.o&&!isOwn()&&fin(old))touch();
   open();
   setInterval(tick,5000);
@@ -2351,13 +2359,25 @@ try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListene
   window.addEventListener("pagehide",close);
 })();
 /* avviso di apertura: il server manda una notifica solo ai dispositivi registrati (non a questo), a ogni apertura */
+const PQ={get(){try{return JSON.parse(localStorage.getItem("sf.pq")||"[]")}catch(_){return[]}},set(a){try{localStorage.setItem("sf.pq",JSON.stringify(a.slice(-10)))}catch(_){}}};
+const pingSend=t=>fetch("https://fxzdmjixwiekdiivpmgj.supabase.co/functions/v1/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(t?{a:"ping",t:t}:{a:"ping"}),keepalive:true}).then(r=>{if(!r.ok)throw 0});
+/* ingressi avvenuti senza rete: restano in coda e la notifica parte appena torna la connessione, con l'orario vero */
+async function flushPQ(){try{
+  if(localStorage.getItem("sf.owner")==="1"||navigator.onLine===false)return;
+  const q=PQ.get();if(!q.length)return;
+  for(const t of q){try{await pingSend(t)}catch(_){return}PQ.set(PQ.get().filter(x=>x!==t))}
+  try{window.SFBG&&window.SFBG.queue(true)}catch(_){}
+}catch(_){}}
 async function sfPing(){try{
   if(location.hostname!=="ybkzi.github.io")return;if(localStorage.getItem("sf.owner")==="1")return;
   const n=Date.now();if(n-(+localStorage.getItem("sf.p2")||0)<4000)return;
   localStorage.setItem("sf.p2",String(n));
   try{const r=await navigator.serviceWorker.getRegistration();if(r&&r.pushManager&&await r.pushManager.getSubscription())return}catch(_){}
-  fetch("https://fxzdmjixwiekdiivpmgj.supabase.co/functions/v1/push",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"a":"ping"}',keepalive:true}).catch(()=>{});
+  const later=()=>{PQ.set(PQ.get().concat(n));try{window.SFBG&&window.SFBG.queue(true)}catch(_){}};
+  if(navigator.onLine===false){later();return}
+  pingSend().then(flushPQ).catch(later);
 }catch(_){}}
+addEventListener("online",flushPQ);flushPQ();
 sfPing();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sfPing()});
 })();
 
