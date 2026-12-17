@@ -1158,6 +1158,14 @@ const store={
 let HIST=store.get("hist",[]),ERR=store.get("err",{}),LAST=store.get("last",{}),PLANCHK=store.get("plan",{}),FCK=store.get("fc",{});
 let DAYS=store.get("days",{}),READ=store.get("read",{}),DGOAL=store.get("dg",{}),RDA=store.get("rda",{}),RDV=store.get("rdv",{});
 let SESS=store.get("sess",[]),CURS=null;
+/* ogni installazione ha un id; i dispositivi marcati (proprietario) non contano nel tracking: le loro sessioni, anche quelle già raccolte, vengono tolte e non tornano più */
+const DID=(()=>{try{let d=localStorage.getItem("sf.did");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem("sf.did",d)}return d}catch(_){return "x"}})();
+const SESSCUT=1797516840000;
+let SDEV=store.get("sdev",[]);
+const ownFlag=()=>{try{return localStorage.getItem("sf.owner")==="1"}catch(_){return false}};
+const sdevSync=extra=>{const a=new Set(SDEV.concat(Array.isArray(extra)?extra:[]));if(ownFlag())a.add(DID);else a.delete(DID);SDEV=[...a];store.set("sdev",SDEV)};
+const keepS=x=>!!(x&&x.o&&(x.d?!SDEV.includes(x.d):x.o>=SESSCUT));
+sdevSync();SESS=SESS.filter(keepS);store.set("sess",SESS);
 const trkAdd=k=>{if(CURS)CURS[k]=(CURS[k]||0)+1};
 let THEME=store.get("theme","auto");
 const isDark=()=>THEME==="dark"||(THEME==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -1852,7 +1860,7 @@ async function getRemote(){const rows=await rpc("filippo_get",{});const row=(row
 function touch(){LOCALUPD=Date.now();store.set("upd",LOCALUPD);schedulePush()}
 function payload(){
   return {v:1,upd:LOCALUPD,last:LAST,plan:Object.keys(PLANCHK).filter(k=>PLANCHK[k]),hist:HIST,
-    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now(),sess:SESS.slice(0,200)};
+    fc:Object.keys(FCK).map(k=>[k,FCK[k]]),ex:EXMS,seen:SEEN,days:DAYS,read:Object.keys(READ).filter(k=>READ[k]),rd:RDA,rdv:Object.keys(RDV),active:isOwn()?RACT:Date.now(),sess:SESS.slice(0,200),sdev:SDEV};
 }
 function schedulePush(){if(DEAD||!SKEY)return;SYNC.pending=true;clearTimeout(pushT);pushT=setTimeout(pushNow,2500)}
 async function pushNow(){
@@ -1878,7 +1886,7 @@ const canon=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,o[k]&&typeof o
 function mergeRemote(r){
   if(!r)return false;
   const rl=r.last||{},rupd=r.upd||0,localNewer=LOCALUPD>=rupd;
-  const rso=new Set((Array.isArray(r.sess)?r.sess:[]).map(x=>x&&x.o)),sessNeed=SESS.some(x=>x&&x.o&&!rso.has(x.o));
+  const rso=new Set((Array.isArray(r.sess)?r.sess:[]).map(x=>x&&x.o)),sessNeed=SESS.some(x=>x&&x.o&&!rso.has(x.o))||(Array.isArray(r.sess)&&r.sess.some(x=>x&&x.o&&!keepS(x)))||(()=>{const a=new Set(Array.isArray(r.sdev)?r.sdev:[]);return SDEV.some(d=>!a.has(d))||[...a].some(d=>!SDEV.includes(d)&&d!==DID)})();
   const L=Object.assign({},localNewer?rl:LAST,localNewer?LAST:rl);
   const hs={};(HIST.concat(Array.isArray(r.hist)?r.hist:[])).forEach(h=>{if(h&&h.t)hs[h.t]=h});
   const H=Object.values(hs).sort((a,b)=>b.t-a.t).slice(0,12);
@@ -1888,10 +1896,10 @@ function mergeRemote(r){
   const changedLocal=JSON.stringify([L,H,P,F])!==JSON.stringify([LAST,HIST,PLANCHK,FCK]);
   LAST=L;HIST=H;PLANCHK=P;FCK=F;ERR={};Object.keys(LAST).forEach(id=>{if(LAST[id]===false)ERR[id]=1});
   SEEN=Math.max(SEEN,r.seen||0);
-  const dBefore=canon(DAYS)+JSON.stringify(Object.keys(READ).sort());
+  const dBefore=canon(DAYS)+JSON.stringify(Object.keys(READ).sort())+SESS.map(x=>x.o).join();
   {const dm=Object.assign({},DAYS);Object.keys(r.days||{}).forEach(k=>{const x=dm[k]||{},y=r.days[k]||{};dm[k]={n:Math.max(x.n||0,y.n||0),ok:Math.max(x.ok||0,y.ok||0),r:Math.max(x.r||0,y.r||0)}})
-  {const sm={};SESS.concat(Array.isArray(r.sess)?r.sess:[]).forEach(x=>{if(x&&x.o)sm[x.o]=x});SESS=Object.values(sm).sort((a,b)=>b.o-a.o).slice(0,200)};DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
-  const dChanged=dBefore!==canon(DAYS)+JSON.stringify(Object.keys(READ).sort()),dNeed=canon(r.days||{})!==canon(DAYS)||JSON.stringify((r.read||[]).slice().sort())!==JSON.stringify(Object.keys(READ).filter(k=>READ[k]).sort());
+  {sdevSync(r.sdev);const sm={};SESS.concat(Array.isArray(r.sess)?r.sess:[]).forEach(x=>{if(keepS(x))sm[x.o]=x});SESS=Object.values(sm).sort((a,b)=>b.o-a.o).slice(0,200);store.set("sess",SESS)};DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
+  const dChanged=dBefore!==canon(DAYS)+JSON.stringify(Object.keys(READ).sort())+SESS.map(x=>x.o).join(),dNeed=canon(r.days||{})!==canon(DAYS)||JSON.stringify((r.read||[]).slice().sort())!==JSON.stringify(Object.keys(READ).filter(k=>READ[k]).sort());
   const exBefore=JSON.stringify(EXMS),em={};EXMS.concat(Array.isArray(r.ex)?r.ex.filter(x=>x&&x.id):[]).forEach(x=>{const o=em[x.id];if(!o||(x.u||0)>(o.u||0))em[x.id]=x});
   EXMS=Object.values(em);fixHard();store.set("ex",EXMS);const exChanged=JSON.stringify(EXMS)!==exBefore,exNeed=JSON.stringify(EXMS.slice().sort((a,b)=>a.id<b.id?-1:1))!==JSON.stringify((Array.isArray(r.ex)?r.ex:[]).slice().sort((a,b)=>a.id<b.id?-1:1));
   store.set("last",LAST);store.set("hist",HIST);store.set("plan",PLANCHK);store.set("fc",FCK);store.set("err",ERR);store.set("seen",SEEN);
@@ -1914,7 +1922,7 @@ function importProgress(r){
   ERR={};Object.keys(LAST).forEach(id=>{if(LAST[id]===false)ERR[id]=1});
   SEEN=Math.max(SEEN,r.seen||0);
   {const dm=Object.assign({},DAYS);Object.keys(r.days||{}).forEach(k=>{const x=dm[k]||{},y=r.days[k]||{};dm[k]={n:Math.max(x.n||0,y.n||0),ok:Math.max(x.ok||0,y.ok||0),r:Math.max(x.r||0,y.r||0)}})
-  {const sm={};SESS.concat(Array.isArray(r.sess)?r.sess:[]).forEach(x=>{if(x&&x.o)sm[x.o]=x});SESS=Object.values(sm).sort((a,b)=>b.o-a.o).slice(0,200)};DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
+  {sdevSync(r.sdev);const sm={};SESS.concat(Array.isArray(r.sess)?r.sess:[]).forEach(x=>{if(keepS(x))sm[x.o]=x});SESS=Object.values(sm).sort((a,b)=>b.o-a.o).slice(0,200);store.set("sess",SESS)};DAYS=dm;(r.read||[]).forEach(k=>{READ[k]=true});Object.keys(r.rd||{}).forEach(k=>{if(!(k in RDA))RDA[k]=r.rd[k]});(r.rdv||[]).forEach(k=>{RDV[k]=1});store.set("days",DAYS);store.set("read",READ);store.set("rda",RDA);store.set("rdv",RDV)}
   store.set("last",LAST);store.set("hist",HIST);store.set("plan",PLANCHK);store.set("fc",FCK);store.set("err",ERR);store.set("seen",SEEN);
   touch();return true;
 }
@@ -1936,7 +1944,7 @@ async function pull(){
   pollBusy=true;
   try{
     const r=await getRemote();
-    const ns=!!(r&&Array.isArray(r.sess)&&r.sess.some(x=>x&&x.o&&!SESS.some(y=>y.o===x.o)));
+    const ns=!!(r&&Array.isArray(r.sess)&&r.sess.some(x=>keepS(x)&&!SESS.some(y=>y.o===x.o)));
     if(r&&((r.upd||0)>LOCALUPD||ns)){
       const m=mergeRemote(r);if((r.upd||0)>LOCALUPD){LOCALUPD=r.upd;store.set("upd",LOCALUPD)}
       if(m&&m.needPush)schedulePush();
@@ -2347,7 +2355,7 @@ try{if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListene
 /* registro aperture/chiusure e tempo attivo: solo dai dispositivi non marcati */
 (function(){
   let last=0;
-  const fin=x=>{if(x&&x.o&&x.a>1500){x.v=2;SESS.unshift(x);SESS=SESS.slice(0,200);store.set("sess",SESS);return true}return false};
+  const fin=x=>{if(x&&x.o&&x.a>1500){x.v=2;x.d=DID;SESS.unshift(x);SESS=SESS.slice(0,200);store.set("sess",SESS);return true}return false};
   const save=()=>{try{store.set("sesscur",CURS)}catch(_){}};
   function open(){CURS=isOwn()?null:{o:Date.now(),c:0,a:0,q:0,p:0,t:0};last=Date.now();save()}
   function tick(){if(!CURS||document.hidden)return;const n=Date.now();CURS.a+=Math.min(15000,n-last);last=n;CURS.c=n;save()}
