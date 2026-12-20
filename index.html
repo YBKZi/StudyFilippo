@@ -1230,9 +1230,9 @@ const COURSES={
   wt:t=>"~"+SECMAP[t.sec].n+" su 18 in prova",
   msg:v=>v>=24?"Ottimo. Ripassa solo gli errori.":v>=16?"Sufficiente. Guarda gli argomenti dove hai perso punti.":"Ancora sotto. Riprendi la scheda dell'argomento più debole e riprova."}
 };
-function defCourse(){return "f1"}
+function defCourse(){let c=null;try{c=(NAV0&&NAV0.cid)||localStorage.getItem("sf.lc")}catch(_){}return COURSES[c]?c:"f1"}
 function setCourse(id,first){
-  if(!COURSES[id])id="stat";C=COURSES[id];CID=id;const D=C.data();
+  if(!COURSES[id])id="stat";C=COURSES[id];CID=id;try{localStorage.setItem("sf.lc",id)}catch(_){}const D=C.data();
   SECS=D.secs;TOPICS=D.topics;SHEETS=D.sheets;CARDS=D.cards;PLAN=D.plan;SRCS=D.srcs;COL=D.col;
   SIMSEC=C.flat?[{id:"all",name:"Prova",short:"Prova"}]:SECS;
   PT_OK=C.ptOk;PT_KO=C.ptKo;SIM_N=C.n;PFXC=id==="stat"?"":id+":";
